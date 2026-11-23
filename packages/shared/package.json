@@ -1,0 +1,19 @@
+{
+  "name": "@gorkhakart/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@gorkhakart/tsconfig": "workspace:*",
+    "typescript": "^5.5.0"
+  }
+}

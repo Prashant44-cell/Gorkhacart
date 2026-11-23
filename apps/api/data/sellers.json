@@ -1,0 +1,50 @@
+[
+  {
+    "id": "shop-himalayan-gifts",
+    "name": "Himalayan Handicrafts & Gift Emporium",
+    "ownerName": "Pasang Sherpa",
+    "email": "pasang@himalayangifts.np",
+    "phone": "9841234567",
+    "city": "Kathmandu (Boudha / Patan)",
+    "panNumber": "601248931",
+    "category": "Gifts & Souvenirs",
+    "rating": 4.9,
+    "verified": true
+  },
+  {
+    "id": "shop-ktm-tech",
+    "name": "Kathmandu Tech Zone",
+    "ownerName": "Bikash Shrestha",
+    "email": "bikash@ktmtech.np",
+    "phone": "9851098765",
+    "city": "Kathmandu (New Road)",
+    "panNumber": "302914820",
+    "category": "Electronic Devices",
+    "rating": 4.8,
+    "verified": true
+  },
+  {
+    "id": "shop-everest-organic",
+    "name": "Everest Organic Agro Farm",
+    "ownerName": "Sunita Adhikari",
+    "email": "sunita@everestorganic.np",
+    "phone": "9803112233",
+    "city": "Pokhara / Nuwakot",
+    "panNumber": "401827461",
+    "category": "Groceries & Pets",
+    "rating": 5,
+    "verified": true
+  },
+  {
+    "id": "shop-palpali-dhaka",
+    "name": "Palpali Traditional Dhaka House",
+    "ownerName": "Manju Shakya",
+    "email": "manju@palpalidhaka.np",
+    "phone": "9867001122",
+    "city": "Palpa / Lalitpur",
+    "panNumber": "501928472",
+    "category": "Women's Fashion",
+    "rating": 4.9,
+    "verified": true
+  }
+]

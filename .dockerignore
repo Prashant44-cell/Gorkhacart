@@ -1,0 +1,49 @@
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+**/.gorkhakart_data
+.git
+.docker-data
+
+# Internal agent metadata & prompt workspaces
+.agents
+**/.agents
+
+# Tool caches
+graphify-out
+**/.turbo
+
+# Build outputs
+dist
+**/dist
+**/*.tsbuildinfo
+
+# Keys, certificates and secrets
+**/*.key
+**/*.pem
+**/*.cert
+**/*.crt
+**/*.pfx
+**/*.p12
+**/*.jks
+**/*.keystore
+
+# Database files & SQLite
+**/*.sqlite*
+**/*.db
+**/*.db-journal
+
+# Logs & Dumps
+*.log
+**/*.log
+*.dump
+**/*.dump
+*.backup
+**/*.backup
+
+# OS & testing
+coverage
+.DS_Store
+Thumbs.db

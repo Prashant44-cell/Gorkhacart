@@ -1,0 +1,150 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import {
+  Menu,
+  Search,
+  LogOut,
+  ChevronRight,
+  ExternalLink,
+  ShieldCheck,
+  Radio,
+} from "lucide-react";
+import { useAdminAuthStore } from "@/store/adminAuthStore";
+import { useCommandPaletteStore } from "@/store/command-palette-store";
+
+interface AdminHeaderProps {
+  onOpenMobileMenu: () => void;
+}
+
+export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams.get("tab") || "overview";
+
+  const { user, logout } = useAdminAuthStore();
+  const { open: openCommandPalette } = useCommandPaletteStore();
+  const [isMac, setIsMac] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined") {
+      setIsMac(/Mac|iPhone|iPod|iPad/i.test(navigator.platform || ""));
+    }
+  }, []);
+
+  // Compute breadcrumb title
+  const currentTitle = (() => {
+    if (pathname.startsWith("/admin/products")) {
+      return "Manage Catalog";
+    }
+    if (pathname.startsWith("/admin/delivery-partners")) {
+      return "Delivery Partners Directory";
+    }
+    switch (currentTab) {
+      case "orders":
+        return "Orders Management";
+      case "inventory":
+        return "Inventory Ledger";
+      case "delivery-rates":
+        return "Delivery Rates & Hub Settings";
+      default:
+        return "Orders Management";
+    }
+  })();
+
+  return (
+    <header className="sticky top-0 z-30 bg-[#EAF5FF]/95 backdrop-blur-md border-b border-[#D6EBFF] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 transition-all shadow-2xs">
+      {/* Left: Mobile Toggle & Breadcrumbs */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          className="lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-white/80 border border-transparent hover:border-[#D6EBFF] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2 focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          aria-label="Open navigation sidebar drawer"
+        >
+          <Menu size={22} />
+        </button>
+
+        <nav aria-label="Admin Breadcrumb" className="flex items-center gap-2 text-xs">
+          <Link
+            href="/admin"
+            className="flex items-center gap-1.5 text-slate-600 hover:text-[#0284c7] font-semibold transition-colors hidden sm:inline-flex"
+          >
+            <ShieldCheck size={14} className="text-[#0284c7]" />
+            <span>Admin</span>
+          </Link>
+          <ChevronRight size={13} className="text-slate-400 hidden sm:inline shrink-0" />
+          <span className="font-extrabold text-[#263746] truncate text-sm sm:text-xs">
+            {currentTitle}
+          </span>
+        </nav>
+
+        {/* Live Operational Status Indicator */}
+        <div className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>Store Live 🇳🇵</span>
+        </div>
+      </div>
+
+      {/* Center/Right: Command Palette Trigger Button & Storefront Switcher */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#D6EBFF] hover:border-sky-300 text-slate-600 hover:text-slate-900 transition-all text-xs font-medium shadow-2xs min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          title="Open Global Command Palette (Cmd+K / Ctrl+K)"
+          aria-label="Search actions, orders, products, and shortcuts"
+        >
+          <Search size={15} className="text-[#0284c7]" />
+          <span className="hidden md:inline text-slate-600">
+            Search commands, catalog, orders...
+          </span>
+          <span className="md:hidden text-slate-600">Search...</span>
+          <kbd className="inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded-md shadow-2xs">
+            {isMac ? "⌘" : "Ctrl"}K
+          </kbd>
+        </button>
+
+        {/* Storefront Link Button */}
+        <Link
+          href="/"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#125B96] bg-white/80 hover:bg-white rounded-xl border border-[#D6EBFF] hover:border-sky-300 transition-all shadow-2xs min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          title="Switch to Customer Storefront"
+        >
+          <ExternalLink size={14} className="text-[#0284c7]" />
+          <span>Storefront</span>
+        </Link>
+
+        {/* Admin User Profile Capsule */}
+        <div className="flex items-center gap-2 pl-2 border-l border-[#D6EBFF]">
+          <div className="w-8 h-8 rounded-full bg-[#125B96] text-white flex items-center justify-center font-black text-xs shadow-2xs ring-2 ring-white">
+            {user?.name ? user.name.slice(0, 1).toUpperCase() : "A"}
+          </div>
+          <div className="hidden xl:flex flex-col text-left">
+            <span className="text-xs font-black text-[#263746] leading-tight truncate max-w-[120px]">
+              {user?.name || "Store Owner"}
+            </span>
+            <span className="text-[10px] text-[#0284c7] font-extrabold tracking-wide uppercase">
+              {user?.role || "Admin"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => logout().catch(() => { })}
+            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-rose-500"
+            title="Sign out of Admin Session"
+            aria-label="Sign out"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

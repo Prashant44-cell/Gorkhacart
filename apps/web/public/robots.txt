@@ -1,0 +1,18 @@
+# GorkhaKart robots.txt — Security & Crawl Directives
+User-agent: *
+Disallow: /admin
+Disallow: /admin/
+Disallow: /admin-login
+Disallow: /api/admin
+Disallow: /api/admin/
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /profile
+Disallow: /profile/
+Disallow: /api/
+Allow: /
+Allow: /catalog
+Allow: /product/
+Allow: /help
+
+Sitemap: https://gorkhakart.com/sitemap.xml

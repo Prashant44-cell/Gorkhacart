@@ -1,0 +1,111 @@
+/* Gorkhacart Design System - Core Styles */
+@import "./tokens.css";
+
+/* Base Resets */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-base);
+  line-height: var(--font-line-height-base);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-body);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Card Component (Supports high density 400+ items) */
+.gk-card {
+  background-color: var(--color-surface-muted);
+  border: var(--space-1) solid var(--color-border-subtle);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--motion-duration-instant) var(--motion-easing-standard),
+              box-shadow var(--motion-duration-instant) var(--motion-easing-standard);
+  position: relative;
+  overflow: hidden;
+}
+
+.gk-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Button Variants */
+.gk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-line-height-sm);
+  font-weight: 500;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all var(--motion-duration-instant) var(--motion-easing-standard);
+  border: 1px solid transparent;
+  min-height: 36px;
+  touch-action: manipulation;
+}
+
+@media (max-width: 768px) {
+  .gk-btn {
+    min-height: 44px;
+    padding: var(--space-8) var(--space-12);
+  }
+}
+
+.gk-btn-primary {
+  background-color: var(--color-brand-accent);
+  color: var(--color-surface-muted);
+}
+.gk-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-brand-accent-hover);
+}
+.gk-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.gk-btn-secondary {
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-brand-accent);
+  color: var(--color-brand-accent);
+}
+.gk-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-deal-tag-bg);
+}
+
+.gk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Form Inputs */
+.gk-input {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--font-line-height-sm);
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-body);
+  transition: border-color var(--motion-duration-instant) var(--motion-easing-standard);
+  min-height: 36px;
+}
+
+.gk-input:focus-visible {
+  border-color: var(--color-focus-ring);
+}

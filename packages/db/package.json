@@ -1,0 +1,25 @@
+{
+  "name": "@gorkhakart/db",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "push": "prisma db push",
+    "seed": "ts-node prisma/seed.ts",
+    "studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.9.0"
+  },
+  "devDependencies": {
+    "@gorkhakart/tsconfig": "workspace:*",
+    "@types/node": "^26.6.3",
+    "prisma": "^6.9.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.5.0"
+  }
+}

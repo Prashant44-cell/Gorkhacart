@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Internal Agent Metadata & Prompts
+.agents/
+
+# Deployment & Mobile Tooling
+.vercel/
+.expo/
+
+# Turbo & Build Tooling
+.turbo/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Artifacts
+.DS_Store
+Thumbs.db
+
+# Database Engines & Local SQLite
+packages/db/prisma/*.db
+packages/db/prisma/*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite*
+
+# Docker volumes
+.docker-data/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Graphify / AST output
+graphify-out/
+
+# Private runtime records and backups
+.gorkhakart_data/
+*.dump
+*.backup

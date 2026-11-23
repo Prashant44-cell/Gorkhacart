@@ -1,0 +1,29 @@
+{
+  "name": "gorkhakart",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "description": "Gorkhacart — Spec-First Tech & Gadgets Marketplace",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "db:generate": "pnpm --filter @gorkhakart/db generate",
+    "db:migrate": "pnpm --filter @gorkhakart/db migrate",
+    "db:push": "pnpm --filter @gorkhakart/db push",
+    "db:seed": "pnpm --filter @gorkhakart/db seed"
+  },
+  "packageManager": "pnpm@10.20.0",
+  "devDependencies": {
+    "turbo": "^2.10.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "node-forge": ">=1.4.1"
+    }
+  }
+}

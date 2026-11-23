@@ -1,0 +1,297 @@
+// ============================================================
+// Gorkhacart — Prisma Schema
+// Hybrid relational + JSONB model for spec-first e-commerce
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// CATEGORY
+// ============================================================
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  parentId    String?  @map("parent_id") @db.Uuid
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryHierarchy")
+  products    Product[]
+  specDefinitions SpecDefinition[]
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+// ============================================================
+// SPEC DEFINITIONS — Registry of what specs exist per category
+// Drives admin UI spec-entry forms AND query builder
+// ============================================================
+
+model SpecDefinition {
+  id              String   @id @default(uuid()) @db.Uuid
+  categoryId      String   @map("category_id") @db.Uuid
+  category        Category @relation(fields: [categoryId], references: [id])
+  specKey         String   @map("spec_key")        // e.g. "vram_gb"
+  displayName     String   @map("display_name")    // e.g. "VRAM (GB)"
+  dataType        String   @map("data_type")       // int, float, string, boolean, enum
+  unit            String?                           // e.g. "GB", "MHz", "W"
+  filterable      Boolean  @default(false)          // Is this an extracted column?
+  extractedColumn String?  @map("extracted_column") // e.g. "spec_vram_gb"
+  enumValues      String[] @map("enum_values")      // For enum-type specs
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([categoryId, specKey])
+  @@map("spec_definitions")
+}
+
+// ============================================================
+// PRODUCT — Hybrid schema: typed columns + JSONB long tail
+// ============================================================
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  sku         String   @unique
+  categoryId  String   @map("category_id") @db.Uuid
+  category    Category @relation(fields: [categoryId], references: [id])
+  brand       String
+  priceCents  BigInt   @map("price_cents")
+  description String?  @db.Text
+
+  // === EXTRACTED FILTERABLE SPECS (typed columns with B-tree indexes) ===
+  specVramGb          Int?     @map("spec_vram_gb")
+  specClockSpeedMhz   Int?     @map("spec_clock_speed_mhz")
+  specTdpWatts        Int?     @map("spec_tdp_watts")
+  specBenchmarkScore  Int?     @map("spec_benchmark_score")
+  specStorageGb       Int?     @map("spec_storage_gb")
+  specRamGb           Int?     @map("spec_ram_gb")
+  specScreenSizeInches Decimal? @map("spec_screen_size_inches") @db.Decimal(4, 1)
+  specBatteryMah      Int?     @map("spec_battery_mah")
+  specWeightGrams     Int?     @map("spec_weight_grams")
+
+  // === JSONB LONG TAIL — display-only specs, 500+ possible fields ===
+  specsExtended Json @default("{}") @map("specs_extended")
+
+  // === SPEC VERIFICATION METADATA ===
+  specVerified Boolean @default(false) @map("spec_verified")
+  specSource   String  @default("manual_entry") @map("spec_source")
+
+  // === PRODUCT METADATA ===
+  imageUrls            String[] @map("image_urls")
+  volumetricWeightGrams Int?    @map("volumetric_weight_grams")
+  isActive             Boolean  @default(true) @map("is_active")
+
+  // === RELATIONS ===
+  inventory     Inventory?
+  inventoryLocks InventoryLock[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // === INDEXES ===
+  // Partial indexes for category-scoped spec filtering are created via raw SQL migration
+  @@index([categoryId])
+  @@index([brand])
+  @@index([priceCents])
+  @@index([isActive])
+  @@map("products")
+}
+
+// ============================================================
+// INVENTORY — Source of truth for stock levels
+// The CHECK constraint (available_quantity >= 0) is added via raw SQL
+// ============================================================
+
+model Inventory {
+  id                String  @id @default(uuid()) @db.Uuid
+  productId         String  @unique @map("product_id") @db.Uuid
+  product           Product @relation(fields: [productId], references: [id])
+  sku               String  @unique
+  totalQuantity     Int     @map("total_quantity")
+  availableQuantity Int     @map("available_quantity")
+  reservedQuantity  Int     @default(0) @map("reserved_quantity")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("inventory")
+}
+
+// ============================================================
+// INVENTORY LOCK — Tracks both soft (Redis) and hard (PG) locks
+// Enables the two-phase locking protocol
+// ============================================================
+
+model InventoryLock {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id])
+  sku       String
+  quantity  Int
+  cartId    String   @map("cart_id") @db.Uuid
+  status    String   // soft_locked, hard_locked, confirmed, expired, released
+  lockedAt  DateTime @default(now()) @map("locked_at")
+  expiresAt DateTime? @map("expires_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([sku, status])
+  @@index([cartId])
+  @@index([expiresAt])
+  @@index([status])
+  @@map("inventory_locks")
+}
+
+// ============================================================
+// ORDER — Full order lifecycle tracking
+// ============================================================
+
+model Order {
+  id                String   @id @default(uuid()) @db.Uuid
+  orderNumber       String   @unique @map("order_number")
+  customerId        String   @map("customer_id") @db.Uuid
+  customer          Customer @relation(fields: [customerId], references: [id])
+  cartId            String   @map("cart_id") @db.Uuid
+  status            String   @default("pending_payment")
+  totalCents        BigInt   @map("total_cents")
+  shippingCents     BigInt   @default(0) @map("shipping_cents")
+  taxCents          BigInt   @default(0) @map("tax_cents")
+
+  // Stripe references
+  stripePaymentIntentId String? @unique @map("stripe_payment_intent_id")
+  stripeChargeId        String? @map("stripe_charge_id")
+
+  // Shipping
+  shippingAddress   Json?    @map("shipping_address")
+  trackingNumber    String?  @map("tracking_number")
+  shipstationOrderId String? @map("shipstation_order_id")
+
+  items    OrderItem[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([customerId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String @id @default(uuid()) @db.Uuid
+  orderId   String @map("order_id") @db.Uuid
+  order     Order  @relation(fields: [orderId], references: [id])
+  sku       String
+  name      String
+  quantity  Int
+  unitPriceCents BigInt @map("unit_price_cents")
+
+  // Snapshot of specs at time of purchase (immutable)
+  specsSnapshot Json @default("{}") @map("specs_snapshot")
+
+  @@map("order_items")
+}
+
+// ============================================================
+// AUTH & USERS
+// ============================================================
+
+enum UserRole {
+  CUSTOMER
+  SELLER
+  ADMIN
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  googleSubject String?  @unique @map("google_subject")
+  name         String
+  role         UserRole  @default(CUSTOMER)
+  isActive     Boolean   @default(true) @map("is_active")
+  
+  customer     Customer?
+  seller       Seller?
+  sellerApplication SellerApplication?
+  otps         Otp[]
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  addresses Json     @default("[]") // Array of Nepal-specific addresses
+  orders    Order[]
+  
+  
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("customers")
+}
+
+model Seller {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  user               User     @relation(fields: [userId], references: [id])
+  shopName           String   @map("shop_name")
+  verificationStatus String   @default("Draft") @map("verification_status") // Draft, Submitted, Verified, Rejected
+  documents          Json     @default("[]")
+  
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("sellers")
+}
+
+model SellerApplication {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  user               User     @relation(fields: [userId], references: [id])
+  businessName       String   @map("business_name")
+  ownerName          String   @map("owner_name")
+  phone              String
+  city               String
+  panNumber          String   @map("pan_number")
+  category           String
+  documents          Json     @default("[]")
+  status             String   @default("PENDING_REVIEW")
+  reviewedAt         DateTime? @map("reviewed_at")
+  reviewedByUserId   String? @map("reviewed_by_user_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@map("seller_applications")
+}
+
+model Otp {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  code      String
+  expiresAt DateTime @map("expires_at")
+  isUsed    Boolean  @default(false) @map("is_used")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, code])
+  @@map("otps")
+}

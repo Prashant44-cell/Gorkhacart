@@ -1,0 +1,78 @@
+/**
+ * Gorkhacart Design System Tokens
+ * Storefront: Online Shopping in Nepal: Best Deals, Prices & Discounts
+ */
+
+:root {
+  /* Typography Tokens */
+  --font-family-primary: 'NotoSans-Regular', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Helvetica, Tahoma, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-size-base: 11px;
+  --font-weight-base: 200;
+  --font-line-height-base: 15px;
+
+  /* Typography Scale */
+  --font-size-xs: 11px;
+  --font-line-height-xs: 15px;
+  --font-size-sm: 12px;
+  --font-line-height-sm: 16px;
+  --font-size-md: 14px;
+  --font-line-height-md: 18px;
+  --font-size-lg: 16px;
+  --font-line-height-lg: 20px;
+  --font-size-xl: 22px;
+  --font-line-height-xl: 26px;
+
+  /* Color Palette Foundations */
+  --color-text-primary: #888888;
+  --color-text-tertiary: #606060;
+  --color-text-inverse: #0f136d;
+  --color-surface-base: #000000;
+  --color-surface-muted: #ffffff;
+  --color-surface-raised: #eff0f5;
+  --color-surface-strong: #f5f5f5;
+
+  /* Semantic E-Commerce Color Tokens */
+  --color-brand-primary: #0369a1;
+  --color-brand-accent: #0284c7; /* Sky blue light primary */
+  --color-brand-accent-hover: #0369a1;
+  --color-deal-tag-bg: #e0f2fe; /* Light blue background */
+  --color-deal-tag-text: #0369a1; /* High contrast deep blue text */
+  --color-price-current: #0284c7; /* Crisp, readable sky blue */
+  --color-price-original: #64748b;
+  --color-stock-active: #0284c7;
+  --color-stock-critical: #e11d48;
+  --color-border-subtle: #f0f9ff;
+  --color-border-default: #bae6fd;
+  --color-border-strong: #0284c7;
+  --color-focus-ring: #0284c7;
+
+  /* High-Contrast WCAG 2.2 AA compliant text on light surfaces */
+  --color-text-heading: #212121;
+  --color-text-body: #424242;
+
+  /* Spacing Scale */
+  --space-1: 1px;
+  --space-2: 4px;
+  --space-3: 5px;
+  --space-4: 6px;
+  --space-5: 10px;
+  --space-6: 10.5px;
+  --space-7: 11px;
+  --space-8: 12px;
+  /* Macro Spacing Multiples */
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Radius & Motion */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --motion-duration-instant: 200ms;
+  --motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Elevation Shadows */
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-card-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  --shadow-dropdown: 0 6px 16px 0 rgba(0, 0, 0, 0.15);
+}

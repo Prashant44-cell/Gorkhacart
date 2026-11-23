@@ -1,0 +1,11 @@
+{
+  "name": "@gorkhakart/design-system",
+  "version": "0.1.0",
+  "main": "index.css",
+  "license": "MIT",
+  "keywords": ["design", "system", "css"],
+  "files": ["index.css"],
+  "publishConfig": {
+    "access": "public"
+  }
+}
