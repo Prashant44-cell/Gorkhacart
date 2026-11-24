@@ -11,12 +11,22 @@ export const metadata: Metadata = {
 
 async function getProducts(): Promise<Product[]> {
   try {
+    const { webCatalogStore } = await import("@/lib/catalog-store");
+    const localItems = webCatalogStore.getProducts();
+    if (localItems && localItems.length > 0) {
+      return localItems;
+    }
+  } catch (e) {
+    // continue to network fallback
+  }
+
+  try {
     const port = process.env.PORT || "3000";
     const API_URL = process.env.NEXT_PUBLIC_API_URL || `http://localhost:${port}/api`;
     const res = await fetch(`${API_URL}/catalog/products`, { cache: "no-store" });
     if (res.ok) {
       const json = await res.json();
-      if (json?.data?.items) {
+      if (json?.data?.items && json.data.items.length > 0) {
         return json.data.items;
       }
     }
@@ -24,12 +34,7 @@ async function getProducts(): Promise<Product[]> {
     // fallback
   }
 
-  try {
-    const { webCatalogStore } = await import("@/lib/catalog-store");
-    return webCatalogStore.getProducts();
-  } catch (e) {
-    return [];
-  }
+  return [];
 }
 
 export default async function DealsPage() {
