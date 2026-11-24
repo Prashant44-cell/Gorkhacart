@@ -2,7 +2,7 @@
 
 import { useCartStore, calculateCartTotals } from "@/store/cart-store";
 import { useState, useEffect, useMemo } from "react";
-import { Loader2, CheckCircle2, ShieldCheck, Truck, CreditCard, ArrowLeft, MapPin, User, LogIn, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, ShieldCheck, Truck, CreditCard, ArrowLeft, MapPin, User, LogIn, AlertCircle, Check } from "lucide-react";
 import Link from "next/link";
 import { ProductImage } from "@/components/ProductImage";
 import { useAuthStore } from "@/store/authStore";
@@ -588,18 +588,26 @@ export default function CheckoutPage() {
             </div>
 
             {/* Payment Method Card */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
-                <CreditCard className="text-sky-600" size={20} />
-                <h2 className="text-lg font-bold text-gray-900">2. Select Payment Method</h2>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-xs border border-sky-100">
+                    <CreditCard size={18} />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold text-gray-900">2. Select Payment Method</h2>
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <Check size={12} /> Instant Protection
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* Cash on Delivery (Active & Selected) */}
                 <label
-                  className={`border rounded-xl p-4 flex flex-col items-center text-center cursor-pointer transition-all ${
+                  className={`relative rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer transition-all border-2 ${
                     paymentMethod === "cod"
-                      ? "border-sky-500 bg-sky-50/60 shadow-sm"
-                      : "border-gray-200 hover:border-gray-300"
+                      ? "border-[#F85606] bg-orange-50/30 shadow-xs"
+                      : "border-gray-200 hover:border-gray-300 bg-white"
                   }`}
                 >
                   <input
@@ -610,59 +618,77 @@ export default function CheckoutPage() {
                     onChange={() => setPaymentMethod("cod")}
                     className="sr-only"
                   />
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-2">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
                     COD
                   </div>
-                  <span className="font-bold text-sm text-gray-900">Cash on Delivery</span>
-                  <span className="text-xs text-gray-500 mt-1">Pay with cash upon arrival</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-sm text-gray-900">Cash on Delivery</span>
+                      {paymentMethod === "cod" && (
+                        <span className="w-5 h-5 rounded-full bg-[#F85606] text-white flex items-center justify-center text-xs">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-gray-500 mt-0.5 block">Pay cash or mobile QR upon parcel arrival</span>
+                    <span className="inline-block mt-2 text-[10px] font-bold text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded">
+                      Available across all 77 districts
+                    </span>
+                  </div>
                 </label>
 
-                {/* eSewa (Coming Soon) */}
+                {/* eSewa Mobile Wallet (Upcoming) */}
                 <div
-                  className="relative border rounded-xl p-4 flex flex-col items-center text-center opacity-60 bg-gray-50/80 cursor-not-allowed select-none"
+                  className="relative rounded-2xl p-4 flex items-start gap-3.5 border border-dashed border-gray-300 bg-gray-50/70 select-none opacity-75"
                 >
-                  <span className="absolute top-2 right-2 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="absolute top-3 right-3 text-[10px] font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
                     Coming Soon
                   </span>
-                  <div className="w-10 h-10 rounded-full bg-emerald-600/60 text-white flex items-center justify-center font-bold text-xs mb-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#60BB46]/15 border border-[#60BB46]/30 text-[#60BB46] flex items-center justify-center font-black text-xs shrink-0">
                     eSewa
                   </div>
-                  <span className="font-bold text-sm text-gray-700">eSewa Mobile Wallet</span>
-                  <span className="text-xs text-gray-400 mt-1">Integration in progress</span>
+                  <div className="flex-1 min-w-0 pr-16">
+                    <span className="font-bold text-sm text-gray-800 block">eSewa Mobile Wallet</span>
+                    <span className="text-xs text-gray-500 mt-0.5 block">Direct account &amp; wallet checkout</span>
+                  </div>
                 </div>
 
-                {/* Khalti (Coming Soon) */}
+                {/* Khalti Digital Wallet (Upcoming) */}
                 <div
-                  className="relative border rounded-xl p-4 flex flex-col items-center text-center opacity-60 bg-gray-50/80 cursor-not-allowed select-none"
+                  className="relative rounded-2xl p-4 flex items-start gap-3.5 border border-dashed border-gray-300 bg-gray-50/70 select-none opacity-75"
                 >
-                  <span className="absolute top-2 right-2 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="absolute top-3 right-3 text-[10px] font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
                     Coming Soon
                   </span>
-                  <div className="w-10 h-10 rounded-full bg-purple-700/60 text-white flex items-center justify-center font-bold text-xs mb-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#5C2D91]/15 border border-[#5C2D91]/30 text-[#5C2D91] flex items-center justify-center font-black text-xs shrink-0">
                     Khalti
                   </div>
-                  <span className="font-bold text-sm text-gray-700">Khalti Digital Wallet</span>
-                  <span className="text-xs text-gray-400 mt-1">Integration in progress</span>
+                  <div className="flex-1 min-w-0 pr-16">
+                    <span className="font-bold text-sm text-gray-800 block">Khalti Digital Wallet</span>
+                    <span className="text-xs text-gray-500 mt-0.5 block">Instant payment via Khalti app</span>
+                  </div>
                 </div>
 
-                {/* Fonepay (Coming Soon) */}
+                {/* Fonepay QR (Upcoming) */}
                 <div
-                  className="relative border rounded-xl p-4 flex flex-col items-center text-center opacity-60 bg-gray-50/80 cursor-not-allowed select-none"
+                  className="relative rounded-2xl p-4 flex items-start gap-3.5 border border-dashed border-gray-300 bg-gray-50/70 select-none opacity-75"
                 >
-                  <span className="absolute top-2 right-2 text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
+                  <span className="absolute top-3 right-3 text-[10px] font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
                     Coming Soon
                   </span>
-                  <div className="w-10 h-10 rounded-full bg-blue-700/60 text-white flex items-center justify-center font-bold text-xs mb-2">
+                  <div className="w-11 h-11 rounded-xl bg-[#ED1C24]/15 border border-[#ED1C24]/30 text-[#ED1C24] flex items-center justify-center font-black text-xs shrink-0">
                     Fonepay
                   </div>
-                  <span className="font-bold text-sm text-gray-700">Fonepay QR</span>
-                  <span className="text-xs text-gray-400 mt-1">Integration in progress</span>
+                  <div className="flex-1 min-w-0 pr-16">
+                    <span className="font-bold text-sm text-gray-800 block">Fonepay Interbank QR</span>
+                    <span className="text-xs text-gray-500 mt-0.5 block">Scan &amp; pay via any Nepal bank app</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-4 p-3 bg-gray-50 rounded-lg flex items-center gap-2 text-xs text-gray-600">
+              <div className="mt-4 p-3 bg-sky-50/70 border border-sky-100 rounded-xl flex items-center gap-2.5 text-xs text-slate-700">
                 <ShieldCheck size={18} className="text-sky-600 shrink-0" />
-                <span>100% Secure Payment Guarantee. Gorkhacart Buyer Protection covers all 77 districts of Nepal.</span>
+                <span><strong>100% Safe Checkout:</strong> Gorkhacart Buyer Guarantee covers your order across all 77 districts of Nepal.</span>
               </div>
             </div>
           </div>
