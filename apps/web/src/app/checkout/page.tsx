@@ -85,7 +85,7 @@ export default function CheckoutPage() {
     setProvince(addr.province || "Bagmati");
     setDistrict(addr.district || "Kathmandu");
     setMunicipality(addr.municipality || "");
-    setWard(addr.ward || "");
+    setWard(addr.ward !== undefined && addr.ward !== null ? String(addr.ward) : "");
     setLandmark(addr.landmark || "");
     setCity(addr.municipality || addr.district || "Kathmandu");
     setAddress(addr.toleStreet || "");
@@ -122,6 +122,11 @@ export default function CheckoutPage() {
     setIsQuoting(true);
     setQuoteError(null);
 
+    const safeCity = String(city || "").trim();
+    const safeMunicipality = String(municipality || "").trim();
+    const safeWard = String(ward || "").trim();
+    const safeAddress = String(address || "").trim();
+
     fetch("/api/checkout/delivery-quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -130,10 +135,10 @@ export default function CheckoutPage() {
         shippingAddress: {
           province,
           district: destDistrict,
-          city: city.trim() || destDistrict,
-          municipality: municipality.trim() || city.trim(),
-          ward: ward.trim() || "1",
-          toleStreet: address.trim() || "Main Road",
+          city: safeCity || destDistrict,
+          municipality: safeMunicipality || safeCity,
+          ward: safeWard || "1",
+          toleStreet: safeAddress || "Main Road",
         },
       }),
     })
