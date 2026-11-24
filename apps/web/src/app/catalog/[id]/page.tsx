@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Product } from "@gorkhakart/shared";
 import { ProductImage as Image } from "@/components/ProductImage";
+import { ProductCard } from "@/components/ProductCard";
 import Link from "next/link";
 import { 
   ArrowLeft, 
@@ -81,6 +82,28 @@ async function getProduct(id: string): Promise<Product | null> {
   return null;
 }
 
+async function getRelatedProducts(currentId: string, category?: string): Promise<Product[]> {
+  try {
+    const { webCatalogStore } = await import("@/lib/catalog-store");
+    const all = webCatalogStore.getProducts();
+    if (all && all.length > 0) {
+      const related = all.filter((p) => p.id !== currentId);
+      if (category) {
+        const sameCategory = related.filter(
+          (p) => p.category.toLowerCase() === category.toLowerCase()
+        );
+        if (sameCategory.length > 0) {
+          return sameCategory.slice(0, 4);
+        }
+      }
+      return related.slice(0, 4);
+    }
+  } catch (e) {
+    // fallback
+  }
+  return [];
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
   const product = await getProduct(id);
@@ -99,6 +122,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
     );
   }
+
+  const relatedProducts = await getRelatedProducts(product.id, product.category);
 
   const imageUrl =
     product.images && product.images.length > 0
@@ -207,8 +232,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
-            <span className="text-gray-400 font-mono text-[11px]">SKU: {product.sku}</span>
+          <div className="flex items-center justify-end text-xs text-gray-500 pt-2 border-t border-gray-100">
             <div className="flex items-center gap-3">
               <button className="flex items-center gap-1 hover:text-sky-600">
                 <Heart size={14} /> Wishlist
@@ -367,6 +391,34 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Recommended / Related Products from Catalogue */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-200 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">
+                You May Also Like
+              </h2>
+              <p className="text-xs text-gray-500">
+                Related items from our marketplace
+              </p>
+            </div>
+            <Link
+              href="/catalog"
+              className="text-xs font-bold text-sky-700 hover:text-sky-900 transition-colors"
+            >
+              View More →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {relatedProducts.map((relProduct) => (
+              <ProductCard key={relProduct.id} product={relProduct} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
