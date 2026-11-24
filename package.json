@@ -6,6 +6,9 @@
     "apps/*",
     "packages/*"
   ],
+  "prisma": {
+    "schema": "packages/db/prisma/schema.prisma"
+  },
   "description": "Gorkhacart — Spec-First Tech & Gadgets Marketplace",
   "scripts": {
     "dev": "turbo run dev",
