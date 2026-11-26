@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllOrders, getOrderById, updateOrderStatus } from "../../orders/orders-store";
+import { publicApiError } from "@/lib/api-errors";
+import { getAllOrders, getOrderById, updateOrderStatus, deleteOrder } from "../../orders/orders-store";
 import { commitSoldStock, releaseCancelledStock } from "@gorkhakart/shared";
 import { requireSession } from "@/lib/session";
 import { webCatalogStore } from "@/lib/catalog-store";
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to fetch orders" },
+      { success: false, error: publicApiError(error, "Failed to fetch orders") },
       { status: 500 }
     );
   }
@@ -114,7 +115,43 @@ export async function PATCH(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to update order" },
+      { success: false, error: publicApiError(error, "Failed to update order") },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const session = requireSession(request, ["admin"]);
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Administrator access is required." }, { status: 403 });
+    }
+    const searchParams = request.nextUrl.searchParams;
+    const orderId = searchParams.get("orderId");
+
+    if (!orderId) {
+      return NextResponse.json(
+        { success: false, error: "orderId is required." },
+        { status: 400 }
+      );
+    }
+
+    const removed = deleteOrder(orderId);
+    if (!removed) {
+      return NextResponse.json(
+        { success: false, error: "Order not found or already deleted." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: `Order #${orderId} was successfully deleted.`,
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: publicApiError(error, "Failed to delete order") },
       { status: 500 }
     );
   }

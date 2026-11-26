@@ -122,6 +122,20 @@ export function updateOrderStatus(
   return order;
 }
 
+export function deleteOrder(orderIdOrNumber: string): boolean {
+  const records = readOrders();
+  const target = orderIdOrNumber.trim().toLowerCase();
+  const initialLength = records.length;
+  const filtered = records.filter(
+    (o) => o.id.toLowerCase() !== target && o.orderNumber.toLowerCase() !== target
+  );
+  if (filtered.length !== initialLength) {
+    saveOrders(filtered);
+    return true;
+  }
+  return false;
+}
+
 export interface CreateOrderInput {
   customerId?: string;
   customerName?: string;
