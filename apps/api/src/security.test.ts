@@ -25,6 +25,9 @@ beforeEach(() => {
   process.env.SESSION_SECRET = "test-only-session-secret-at-least-32-characters";
   process.env.PRIVATE_DATA_DIR = directory;
   process.env.ADMIN_EMAIL = "admin@example.com";
+  process.env.API_URL = "http://localhost:4000";
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 });
 afterAll(() => { rmSync(directory, { recursive: true, force: true }); });
 describe("session boundary", () => {

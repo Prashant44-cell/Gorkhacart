@@ -20,6 +20,7 @@ const INTERVAL_SECONDS = parseInt(
 );
 
 let isRunning = false;
+let dbWarned = false;
 
 /**
  * Reconcile Redis inventory counts with PostgreSQL.
@@ -39,6 +40,10 @@ async function reconcile(): Promise<void> {
   try {
     // Get all inventory counts from PostgreSQL
     const pgCounts = await inventoryRepo.getAllInventoryCounts();
+    if (dbWarned) {
+      console.log("[Reconciler] Database connection restored. Resuming reconciliation.");
+      dbWarned = false;
+    }
 
     if (pgCounts.size === 0) {
       console.log("[Reconciler] No inventory records found in PostgreSQL");
@@ -86,8 +91,20 @@ async function reconcile(): Promise<void> {
     console.log(
       `[Reconciler] Complete in ${elapsed}ms: ${pgCounts.size} SKUs checked, ${matches} matched, ${mismatches} reconciled`
     );
-  } catch (err) {
-    console.error("[Reconciler] Worker error:", err);
+  } catch (err: any) {
+    const isConnError =
+      err?.name === "PrismaClientInitializationError" ||
+      err?.message?.includes("Can't reach database server") ||
+      err?.code === "P1001";
+
+    if (isConnError) {
+      if (!dbWarned) {
+        console.warn("[Reconciler] Database unavailable at configured host. Pausing reconciliation until connected.");
+        dbWarned = true;
+      }
+    } else {
+      console.error("[Reconciler] Worker error:", err);
+    }
   } finally {
     isRunning = false;
   }

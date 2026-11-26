@@ -16,6 +16,7 @@ const INTERVAL_SECONDS = parseInt(
 );
 
 let isRunning = false;
+let dbWarned = false;
 
 /**
  * Process all expired locks:
@@ -34,6 +35,10 @@ async function processExpiredLocks(): Promise<void> {
 
   try {
     const expiredLocks = await inventoryRepo.findExpiredLocks();
+    if (dbWarned) {
+      console.log("[LockExpiry] Database connection restored. Resuming lock monitoring.");
+      dbWarned = false;
+    }
 
     if (expiredLocks.length === 0) {
       return;
@@ -69,8 +74,20 @@ async function processExpiredLocks(): Promise<void> {
     console.log(
       `[LockExpiry] Processed: ${released} released, ${failed} failed`
     );
-  } catch (err) {
-    console.error("[LockExpiry] Worker error:", err);
+  } catch (err: any) {
+    const isConnError =
+      err?.name === "PrismaClientInitializationError" ||
+      err?.message?.includes("Can't reach database server") ||
+      err?.code === "P1001";
+
+    if (isConnError) {
+      if (!dbWarned) {
+        console.warn("[LockExpiry] Database unavailable at configured host. Pausing lock processing until connected.");
+        dbWarned = true;
+      }
+    } else {
+      console.error("[LockExpiry] Worker error:", err);
+    }
   } finally {
     isRunning = false;
   }
