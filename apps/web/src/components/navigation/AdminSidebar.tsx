@@ -40,14 +40,6 @@ const NAV_ITEMS: NavItem[] = [
     tabKey: "orders",
   },
   {
-    id: "inventory",
-    label: "Inventory Ledger",
-    href: "/admin?tab=inventory",
-    icon: Package,
-    isTab: true,
-    tabKey: "inventory",
-  },
-  {
     id: "delivery-rates",
     label: "Delivery Rates & Hub",
     href: "/admin?tab=delivery-rates",
