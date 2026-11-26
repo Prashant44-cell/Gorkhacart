@@ -28,6 +28,34 @@ export interface SellerShop {
   verified?: boolean;
 }
 
+export interface ProductVariant {
+  id: string;
+  name: string; // e.g. "Space Grey / 256GB"
+  sku: string;
+  price?: number; // overrides basePrice if present
+  stock: number;
+  imageUrl?: string;
+  options: Record<string, string>; // e.g. { Color: "Space Grey", Storage: "256GB" }
+}
+
+export interface ProductCashbackOffer {
+  amountNpr?: number;
+  percentage?: number;
+  provider: "eSewa" | "Khalti" | "Fonepay" | "GorkhaKart";
+  conditions: string;
+  isInstantDiscount?: boolean;
+}
+
+export interface ProductReview {
+  id: string;
+  authorName: string;
+  verifiedPurchase: boolean;
+  rating: number; // 1-5
+  comment: string;
+  district?: string;
+  createdAt: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -36,6 +64,7 @@ export interface Product {
   subcategory?: string;
   brand: string;
   basePrice: number;
+  compareAtPrice?: number;
   description?: string;
   images?: string[];
   specs?: Record<string, any>;
@@ -47,6 +76,17 @@ export interface Product {
   nepalTax?: NepalTaxInfo;
   madeInNepal?: boolean;
   createdAt?: string;
+
+  // Rich Product Extensions
+  variants?: ProductVariant[];
+  packageContents?: string[];
+  compatibility?: string[];
+  warranty?: string;
+  returnPolicySummary?: string;
+  cashbackOffer?: ProductCashbackOffer;
+  reviews?: ProductReview[];
+  rating?: number;
+  reviewCount?: number;
 }
 
 // ============================================================
