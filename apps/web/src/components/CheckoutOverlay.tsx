@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cart-store";
 import { useAuthStore } from "@/store/authStore";
 import { 
@@ -18,10 +19,13 @@ import Link from "next/link";
 import clsx from "clsx";
 
 export function CheckoutOverlay() {
+  const router = useRouter();
   const { isCheckoutOpen, toggleCheckout, items, getTotal, clearCart } = useCartStore();
   const { token, toggleAuthPortal, user } = useAuthStore();
   const [step, setStep] = useState<1 | 2>(1);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [confirmedOrderId, setConfirmedOrderId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"COD" | "ESEWA" | "KHALTI" | "FONEPAY">("COD");
 
@@ -40,37 +44,14 @@ export function CheckoutOverlay() {
   const grandTotal = getTotal() + platformFee + deliveryFee;
 
   const handlePlaceOrder = async () => {
-    // Generate order ID
-    const randomNum = Math.floor(10000 + Math.random() * 90000);
-    const orderId = `GK-${randomNum}`;
-    setConfirmedOrderId(orderId);
-
-    if (token && items.length > 0) {
-      try {
-        const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
-        await fetch(`${apiBase}/api/checkout/orders`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            sku: items[0].product.sku || "GK-ITEM", 
-            quantity: items[0].quantity,
-            cartId: "00000000-0000-0000-0000-000000000002",
-          })
-        });
-      } catch (e) {
-        // Continue even if local API backend is offline
-      }
-    }
-
-    setIsSuccess(true);
-    clearCart();
+    // Shared Single Checkout Workflow: Route directly to authoritative /checkout page
+    toggleCheckout(false);
+    router.push("/checkout");
   };
 
   const handleClose = () => {
     setIsSuccess(false);
+    setSubmitError("");
     toggleCheckout(false);
     setStep(1);
   };
@@ -370,6 +351,11 @@ export function CheckoutOverlay() {
                   </div>
                   
                   <div className="flex gap-3 pt-2">
+                    {submitError && (
+                      <p role="alert" className="absolute left-6 right-6 -mt-9 text-xs font-semibold text-red-700">
+                        {submitError}
+                      </p>
+                    )}
                     <button 
                       onClick={() => setStep(1)}
                       className="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-all"
@@ -378,9 +364,10 @@ export function CheckoutOverlay() {
                     </button>
                     <button 
                       onClick={handlePlaceOrder}
+                      disabled={isSubmitting || !token}
                       className="flex-1 py-3.5 btn-primary-orange rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-1.5"
                     >
-                      <span>Confirm Order ({paymentMethod === "COD" ? "Cash on Delivery" : paymentMethod})</span>
+                      <span>{isSubmitting ? "Placing order…" : `Confirm Order (${paymentMethod === "COD" ? "Cash on Delivery" : paymentMethod})`}</span>
                     </button>
                   </div>
                 </div>

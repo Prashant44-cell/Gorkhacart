@@ -105,8 +105,13 @@ export function verifyEsewaCallback(
       return { isValid: false, error: "Missing signature or transaction UUID in eSewa response." };
     }
 
+    const numericTotal =
+      typeof total_amount === "string"
+        ? parseFloat(total_amount.replace(/,/g, ""))
+        : Number(total_amount);
+
     const expectedSignature = generateEsewaSignature(
-      Number(total_amount),
+      numericTotal,
       transaction_uuid,
       product_code,
       secretKey
