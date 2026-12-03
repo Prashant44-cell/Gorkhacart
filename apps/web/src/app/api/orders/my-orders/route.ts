@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { getAllOrders, getOrderById } from "../orders-store";
 import { requireCustomerSession } from "@/lib/session";
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
     }, { headers: { "Cache-Control": "no-store, private" } });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to fetch customer orders" },
+      { success: false, error: publicApiError(error, "Failed to fetch customer orders") },
       { status: 500 }
     );
   }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { getAllInventoryBalances, getInventoryMovements } from "@gorkhakart/shared";
 import { getAllOrders } from "../../orders/orders-store";
 import { requireAdminSession } from "@/lib/session";
@@ -96,7 +97,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Database maintenance check failed" },
+      { success: false, error: publicApiError(error, "Database maintenance check failed") },
       { status: 500 }
     );
   }

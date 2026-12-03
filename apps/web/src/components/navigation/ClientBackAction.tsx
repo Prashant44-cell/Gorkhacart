@@ -19,10 +19,10 @@ export function ClientBackAction({
     <button
       type="button"
       onClick={() => router.back()}
-      className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white border border-gray-300 hover:border-sky-500 hover:text-sky-600 text-gray-700 text-sm font-bold shadow-2xs transition-all active:scale-[0.98] min-h-[44px] ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-surface-primary border border-border-default hover:border-accent-info hover:text-text-info text-text-primary text-sm font-bold shadow-2xs transition-all active:scale-[0.98] min-h-[44px] ${className}`}
       aria-label={label}
     >
-      <ArrowLeft size={16} />
+      <ArrowLeft size={16} aria-hidden="true" />
       <span>{label}</span>
     </button>
   );

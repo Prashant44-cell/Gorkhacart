@@ -30,12 +30,95 @@ export interface SellerShop {
 
 export interface ProductVariant {
   id: string;
+  productId?: string;
   name: string; // e.g. "Space Grey / 256GB"
   sku: string;
-  price?: number; // overrides basePrice if present
+  price?: number; // overrides basePrice if present (selling price in NPR)
+  compareAtPrice?: number;
   stock: number;
+  imageId?: string;
   imageUrl?: string;
+  isActive?: boolean;
+  deletedAt?: string | null;
   options: Record<string, string>; // e.g. { Color: "Space Grey", Storage: "256GB" }
+  warehouseStocks?: Array<{
+    warehouseId: string;
+    warehouseName?: string;
+    availableQuantity: number;
+    reservedQuantity: number;
+    damagedQuantity: number;
+  }>;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ProductImageRecord {
+  id: string;
+  productId?: string;
+  variantId?: string | null;
+  url: string;
+  altText: string;
+  sortOrder: number;
+  width?: number;
+  height?: number;
+  mimeType?: string;
+  sizeBytes?: number;
+  copyrightSource?: string;
+  isPrimary: boolean;
+  createdAt?: string;
+}
+
+export interface ProductSpecificationRow {
+  id?: string;
+  specificationGroup: string;
+  specificationKey: string;
+  specificationValue: string;
+  sortOrder: number;
+}
+
+export interface ProductBoxContentRow {
+  id?: string;
+  itemName: string;
+  quantity: number;
+  sortOrder: number;
+}
+
+export interface ProductWarrantyDetails {
+  id?: string;
+  durationMonths: number;
+  provider: string;
+  coverage: string;
+  exclusions?: string;
+  instructions?: string;
+  documentUrl?: string;
+}
+
+export type OfferPaymentMethod = "all" | "cod" | "esewa" | "khalti" | "fonepay" | "card";
+export type ProductOfferType =
+  | "PERCENT_DISCOUNT"
+  | "FLAT_DISCOUNT"
+  | "CASHBACK_PERCENT"
+  | "CASHBACK_FLAT"
+  | "INSTANT_DISCOUNT";
+
+export interface ProductOffer {
+  id: string;
+  productId: string;
+  variantId?: string | null;
+  title: string;
+  description?: string;
+  paymentMethod: OfferPaymentMethod;
+  offerType: ProductOfferType;
+  discountValue: number;
+  cashbackValue: number;
+  minimumOrderNpr: number;
+  maximumDiscountNpr?: number | null;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+  terms?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ProductCashbackOffer {
@@ -46,29 +129,95 @@ export interface ProductCashbackOffer {
   isInstantDiscount?: boolean;
 }
 
+export type CashbackLifecycleStatus = "NONE" | "PENDING" | "VERIFIED" | "REJECTED" | "CREDITED";
+
+export interface ReviewMediaRecord {
+  id: string;
+  reviewId?: string;
+  url: string;
+  altText: string;
+  sortOrder: number;
+  createdAt?: string;
+}
+
+export type ProductReviewStatus = "PENDING" | "APPROVED" | "REJECTED" | "HIDDEN";
+
 export interface ProductReview {
   id: string;
+  productId?: string;
+  customerId?: string;
+  orderId?: string;
+  orderItemId?: string;
   authorName: string;
   verifiedPurchase: boolean;
-  rating: number; // 1-5
+  isVerifiedPurchase?: boolean;
+  rating: number;
+  title?: string;
+  body?: string;
   comment: string;
   district?: string;
+  status?: ProductReviewStatus;
+  adminResponse?: string;
+  reportCount?: number;
+  media?: ReviewMediaRecord[];
   createdAt: string;
+  updatedAt?: string;
 }
+
+export interface ProductRatingSummary {
+  averageRating: number | null;
+  reviewCount: number;
+  verifiedReviewCount: number;
+  breakdown: Record<1 | 2 | 3 | 4 | 5, number>;
+}
+
+export interface WarehouseRecord {
+  id: string;
+  code: string;
+  name: string;
+  district: string;
+  province: string;
+  address: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ProductEventType =
+  | "product_view"
+  | "variant_selected"
+  | "offer_viewed"
+  | "delivery_quote_requested"
+  | "add_to_cart"
+  | "wishlist_added"
+  | "checkout_started"
+  | "payment_started"
+  | "order_created"
+  | "order_delivered"
+  | "review_submitted";
 
 export interface Product {
   id: string;
   name: string;
+  slug?: string;
   sku: string;
   category: string;
+  categoryId?: string;
   subcategory?: string;
   brand: string;
+  brandId?: string;
   basePrice: number;
   compareAtPrice?: number;
+  taxCategory?: string;
+  shortDescription?: string;
   description?: string;
+  status?: "DRAFT" | "ACTIVE" | "INACTIVE" | "ARCHIVED";
   images?: string[];
+  productImages?: ProductImageRecord[];
   specs?: Record<string, any>;
+  specifications?: ProductSpecificationRow[];
   isActive: boolean;
+  deletedAt?: string | null;
   totalStock: number;
   sellerShop?: SellerShop;
   sellerId?: string;
@@ -76,17 +225,36 @@ export interface Product {
   nepalTax?: NepalTaxInfo;
   madeInNepal?: boolean;
   createdAt?: string;
+  updatedAt?: string;
+
+  // Delivery & sensitivity metadata
+  weightKg?: number;
+  volumetricWeightGrams?: number;
+  deliveryEligible?: boolean;
+  fragile?: boolean;
+  sensitive?: boolean;
+  requiresInsurance?: boolean;
+  hubToDoorRequired?: boolean;
+  blockedRelatedIds?: string[];
 
   // Rich Product Extensions
   variants?: ProductVariant[];
+  boxContents?: ProductBoxContentRow[];
   packageContents?: string[];
   compatibility?: string[];
   warranty?: string;
+  warrantyDetails?: ProductWarrantyDetails;
+  usageInstructions?: string;
+  careInstructions?: string;
   returnPolicySummary?: string;
+  offers?: ProductOffer[];
   cashbackOffer?: ProductCashbackOffer;
   reviews?: ProductReview[];
-  rating?: number;
+  ratingSummary?: ProductRatingSummary;
+  rating?: number | null;
   reviewCount?: number;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 // ============================================================

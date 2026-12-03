@@ -136,7 +136,8 @@ describe("Complete Customer & Administrator Authentication Isolation Suite", () 
     const cookieObj = adminSessionCookie(adminToken);
     expect(cookieObj.name).toBe(ADMIN_SESSION_COOKIE);
     expect(cookieObj.value).toBe(adminToken);
-    expect(cookieObj.maxAge).toBe(3600);
+    // Admin authentication is browser-session scoped and must not survive browser restart.
+    expect("maxAge" in cookieObj).toBe(false);
 
     const req = createReq("/admin", { cookies: { [ADMIN_SESSION_COOKIE]: adminToken } });
 
@@ -269,6 +270,21 @@ describe("Complete Customer & Administrator Authentication Isolation Suite", () 
     // Admin getter specifically returns admin session
     const admSession = getAdminSession(adminReq);
     expect(admSession?.id).toBe("store-admin");
+  });
+
+  it("does not allow an admin cookie to authenticate storefront session APIs", () => {
+    const { token: adminToken } = createSession({
+      id: "store-admin",
+      name: "Administrator",
+      email: "admin@gorkhakart.np",
+      role: "admin",
+      pwdHash: getAdminPasswordFingerprint(),
+    });
+    const storefrontRequest = createReq("/api/auth/session", {
+      cookies: { [ADMIN_SESSION_COOKIE]: adminToken },
+    });
+    expect(getSession(storefrontRequest)).toBeNull();
+    expect(getCustomerSession(storefrontRequest)).toBeNull();
   });
 
   // =========================================================================

@@ -35,22 +35,22 @@ export function FilterChips({
       aria-label="Active filters"
       className={`flex flex-wrap items-center gap-2 py-2 ${className}`}
     >
-      <span className="text-xs font-medium text-neutral-500 mr-1">
+      <span className="text-xs font-medium text-text-secondary mr-1">
         Active Filters:
       </span>
 
       {chips.map((chip) => (
         <span
           key={chip.key}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-100/80 px-2.5 py-1 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-200/70"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface-secondary px-2.5 py-1 text-xs font-medium text-text-primary transition-colors hover:bg-surface-elevated"
         >
-          <span className="text-neutral-500 font-normal">{chip.label}:</span>
-          <span className="font-semibold text-neutral-900">{chip.valueDisplay}</span>
+          <span className="text-text-secondary font-normal">{chip.label}:</span>
+          <span className="font-semibold text-text-primary">{chip.valueDisplay}</span>
           <button
             type="button"
             onClick={chip.onRemove}
             aria-label={`Remove filter ${chip.label}: ${chip.valueDisplay}`}
-            className="ml-0.5 rounded p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700 transition-colors cursor-pointer"
+            className="ml-0.5 rounded p-0.5 text-text-muted hover:bg-surface-primary hover:text-text-primary transition-colors cursor-pointer"
           >
             <X className="h-3 w-3" aria-hidden="true" />
           </button>
@@ -60,7 +60,7 @@ export function FilterChips({
       <button
         type="button"
         onClick={onClearAll}
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-orange-600 hover:bg-orange-50 hover:text-orange-700 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-text-accent hover:bg-surface-accent-soft transition-colors cursor-pointer"
       >
         <RotateCcw className="h-3 w-3" aria-hidden="true" />
         {clearAllLabel}

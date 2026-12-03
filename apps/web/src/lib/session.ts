@@ -201,9 +201,10 @@ export function getAdminSession(request: NextRequest): AdminSession | null {
 export function getSession(request: NextRequest): AppSession | null {
   const pathname = request.nextUrl?.pathname || "";
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
-    return getAdminSession(request) || getCustomerSession(request);
+    return getAdminSession(request);
   }
-  return getCustomerSession(request) || getAdminSession(request);
+  // Storefront and customer APIs must never fall back to an administrator cookie.
+  return getCustomerSession(request);
 }
 
 export function isAllowedSameOrigin(request: NextRequest): boolean {
@@ -290,7 +291,8 @@ export function adminSessionCookie(token: string) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
-    maxAge: 3600,
+    // Session cookie: the browser removes it when the browser session ends.
+    // The encrypted token still has a one-hour server-side expiry as a fallback.
     path: "/",
   };
 }

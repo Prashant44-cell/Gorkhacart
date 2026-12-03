@@ -60,15 +60,48 @@ model SpecDefinition {
 // PRODUCT — Hybrid schema: typed columns + JSONB long tail
 // ============================================================
 
+model Brand {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @unique
+  slug      String    @unique
+  logoUrl   String?   @map("logo_url")
+  products  Product[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("brands")
+}
+
 model Product {
   id          String   @id @default(uuid()) @db.Uuid
   name        String
+  slug        String?  @unique
   sku         String   @unique
+  brandId     String?  @map("brand_id") @db.Uuid
+  brandRef    Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
   categoryId  String   @map("category_id") @db.Uuid
   category    Category @relation(fields: [categoryId], references: [id])
   brand       String
   priceCents  BigInt   @map("price_cents")
+  basePriceNpr Decimal @default(0) @map("base_price_npr") @db.Decimal(12, 2)
+  compareAtPriceNpr Decimal? @map("compare_at_price_npr") @db.Decimal(12, 2)
+  taxCategory String   @default("standard_vat_13") @map("tax_category")
+  shortDescription String? @map("short_description") @db.Text
   description String?  @db.Text
+  status      String   @default("ACTIVE")
+  warrantyId  String?  @map("warranty_id") @db.Uuid
+  usageInstructions String? @map("usage_instructions") @db.Text
+  careInstructions  String? @map("care_instructions") @db.Text
+  returnPolicySummary String? @map("return_policy_summary") @db.Text
+  deliveryEligible Boolean @default(true) @map("delivery_eligible")
+  fragile     Boolean  @default(false)
+  sensitive   Boolean  @default(false)
+  requiresInsurance Boolean @default(false) @map("requires_insurance")
+  hubToDoorRequired Boolean @default(false) @map("hub_to_door_required")
+  blockedRelatedIds String[] @default([]) @map("blocked_related_ids")
+  seoTitle    String?  @map("seo_title")
+  seoDescription String? @map("seo_description") @db.Text
+  deletedAt   DateTime? @map("deleted_at")
 
   // === EXTRACTED FILTERABLE SPECS (typed columns with B-tree indexes) ===
   specVramGb          Int?     @map("spec_vram_gb")
@@ -94,19 +127,243 @@ model Product {
   isActive             Boolean  @default(true) @map("is_active")
 
   // === RELATIONS ===
-  inventory     Inventory?
+  inventory      Inventory?
   inventoryLocks InventoryLock[]
+  variants       ProductVariant[]
+  productImages  ProductImage[]
+  specifications ProductSpecification[]
+  boxContents    ProductBoxContent[]
+  warranty       ProductWarranty?
+  offers         ProductOffer[]
+  reviews        ProductReview[]
+  events         ProductEvent[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // === INDEXES ===
-  // Partial indexes for category-scoped spec filtering are created via raw SQL migration
   @@index([categoryId])
+  @@index([brandId])
   @@index([brand])
+  @@index([status, isActive, deletedAt])
   @@index([priceCents])
   @@index([isActive])
   @@map("products")
+}
+
+model ProductVariant {
+  id                String            @id @default(uuid()) @db.Uuid
+  productId         String            @map("product_id") @db.Uuid
+  product           Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String            @unique
+  name              String
+  attributesJson    Json              @default("{}") @map("attributes_json")
+  priceNpr          Decimal           @map("price_npr") @db.Decimal(12, 2)
+  compareAtPriceNpr Decimal?          @map("compare_at_price_npr") @db.Decimal(12, 2)
+  imageId           String?           @map("image_id") @db.Uuid
+  isActive          Boolean           @default(true) @map("is_active")
+  deletedAt         DateTime?         @map("deleted_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  images            ProductImage[]
+  inventoryRecords  InventoryRecord[]
+  inventoryMovements InventoryMovementRecord[]
+  offers            ProductOffer[]
+  events            ProductEvent[]
+
+  @@index([productId, isActive])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id              String          @id @default(uuid()) @db.Uuid
+  productId       String          @map("product_id") @db.Uuid
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId       String?         @map("variant_id") @db.Uuid
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  url             String
+  altText         String          @map("alt_text")
+  sortOrder       Int             @default(0) @map("sort_order")
+  width           Int?
+  height          Int?
+  copyrightSource String?         @map("copyright_source")
+  isPrimary       Boolean         @default(false) @map("is_primary")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  @@index([productId, sortOrder])
+  @@index([variantId])
+  @@map("product_images")
+}
+
+model ProductSpecification {
+  id                 String  @id @default(uuid()) @db.Uuid
+  productId          String  @map("product_id") @db.Uuid
+  product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  specificationGroup String  @default("General") @map("specification_group")
+  specificationKey   String  @map("specification_key")
+  specificationValue String  @map("specification_value")
+  sortOrder          Int     @default(0) @map("sort_order")
+
+  @@index([productId, sortOrder])
+  @@map("product_specifications")
+}
+
+model ProductBoxContent {
+  id        String  @id @default(uuid()) @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  itemName  String  @map("item_name")
+  quantity  Int     @default(1)
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@index([productId, sortOrder])
+  @@map("product_box_contents")
+}
+
+model ProductWarranty {
+  id             String  @id @default(uuid()) @db.Uuid
+  productId      String  @unique @map("product_id") @db.Uuid
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  durationMonths Int     @map("duration_months")
+  provider       String
+  coverage       String  @db.Text
+  exclusions     String? @db.Text
+  instructions   String? @db.Text
+  documentUrl    String? @map("document_url")
+
+  @@map("product_warranty")
+}
+
+model ProductOffer {
+  id                 String          @id @default(uuid()) @db.Uuid
+  productId          String          @map("product_id") @db.Uuid
+  product            Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId          String?         @map("variant_id") @db.Uuid
+  variant            ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  title              String
+  description        String?         @db.Text
+  paymentMethod      String          @map("payment_method")
+  offerType          String          @map("offer_type")
+  discountValue      Decimal         @default(0) @map("discount_value") @db.Decimal(12, 2)
+  cashbackValue      Decimal         @default(0) @map("cashback_value") @db.Decimal(12, 2)
+  minimumOrderNpr    Decimal         @default(0) @map("minimum_order_npr") @db.Decimal(12, 2)
+  maximumDiscountNpr Decimal?        @map("maximum_discount_npr") @db.Decimal(12, 2)
+  startsAt           DateTime        @map("starts_at")
+  endsAt             DateTime        @map("ends_at")
+  isActive           Boolean         @default(true) @map("is_active")
+  terms              String?         @db.Text
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@index([productId, isActive, startsAt, endsAt])
+  @@index([variantId])
+  @@map("product_offers")
+}
+
+model ProductReview {
+  id                 String        @id @default(uuid()) @db.Uuid
+  productId          String        @map("product_id") @db.Uuid
+  product            Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId         String        @map("customer_id") @db.Uuid
+  orderId            String        @map("order_id") @db.Uuid
+  orderItemId        String        @unique @map("order_item_id")
+  rating             Int
+  title              String
+  body               String        @db.Text
+  isVerifiedPurchase Boolean       @default(true) @map("is_verified_purchase")
+  status             String        @default("APPROVED")
+  adminResponse      String?       @db.Text @map("admin_response")
+  reportCount        Int           @default(0) @map("report_count")
+  media              ReviewMedia[]
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  @@index([productId, status, createdAt])
+  @@index([customerId])
+  @@map("product_reviews")
+}
+
+model ReviewMedia {
+  id        String        @id @default(uuid()) @db.Uuid
+  reviewId  String        @map("review_id") @db.Uuid
+  review    ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String        @map("alt_text")
+  sortOrder Int           @default(0) @map("sort_order")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([reviewId])
+  @@map("review_media")
+}
+
+model Warehouse {
+  id                 String                    @id @default(uuid()) @db.Uuid
+  code               String                    @unique
+  name               String
+  district           String
+  province           String
+  address            String
+  isActive           Boolean                   @default(true) @map("is_active")
+  inventoryRecords   InventoryRecord[]
+  inventoryMovements InventoryMovementRecord[]
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
+  @@map("warehouses")
+}
+
+model InventoryRecord {
+  id                String         @id @default(uuid()) @db.Uuid
+  variantId         String         @map("variant_id") @db.Uuid
+  variant           ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  warehouseId       String         @map("warehouse_id") @db.Uuid
+  warehouse         Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  availableQuantity Int            @default(0) @map("available_quantity")
+  reservedQuantity  Int            @default(0) @map("reserved_quantity")
+  damagedQuantity   Int            @default(0) @map("damaged_quantity")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  @@unique([variantId, warehouseId])
+  @@index([warehouseId])
+  @@map("inventory_records")
+}
+
+model InventoryMovementRecord {
+  id            String         @id @default(uuid()) @db.Uuid
+  variantId     String         @map("variant_id") @db.Uuid
+  variant       ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  warehouseId   String         @map("warehouse_id") @db.Uuid
+  warehouse     Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  movementType  String         @map("movement_type")
+  quantity      Int
+  referenceType String         @map("reference_type")
+  referenceId   String         @map("reference_id")
+  reason        String
+  createdBy     String         @map("created_by")
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  @@index([variantId, createdAt])
+  @@index([referenceType, referenceId])
+  @@map("inventory_movements")
+}
+
+model ProductEvent {
+  id           String          @id @default(uuid()) @db.Uuid
+  productId    String          @map("product_id") @db.Uuid
+  product      Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId    String?         @map("variant_id") @db.Uuid
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  customerId   String?         @map("customer_id_nullable")
+  sessionId    String          @map("session_id")
+  eventType    String          @map("event_type")
+  campaignCode String?         @map("campaign_code_nullable")
+  metadataJson Json            @default("{}") @map("metadata_json")
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@index([productId, eventType, createdAt])
+  @@index([sessionId, createdAt])
+  @@map("product_events")
 }
 
 // ============================================================
@@ -176,10 +433,17 @@ model Order {
 
   // Shipping
   shippingAddress   Json?    @map("shipping_address")
+  deliverySnapshot  Json?    @map("delivery_snapshot")
+  offerSnapshot     Json?    @map("offer_snapshot")
+  cashbackAmountNpr Decimal  @default(0) @map("cashback_amount_npr") @db.Decimal(12, 2)
+  cashbackStatus    String   @default("NONE") @map("cashback_status")
   trackingNumber    String?  @map("tracking_number")
   shipstationOrderId String? @map("shipstation_order_id")
 
-  items    OrderItem[]
+  items              OrderItem[]
+  deliveryQuotes     DeliveryQuote[]
+  deliveryAttempts   DeliveryAttempt[]
+  deliveryExceptions DeliveryException[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -193,13 +457,17 @@ model OrderItem {
   id        String @id @default(uuid()) @db.Uuid
   orderId   String @map("order_id") @db.Uuid
   order     Order  @relation(fields: [orderId], references: [id])
+  variantId String? @map("variant_id") @db.Uuid
   sku       String
   name      String
   quantity  Int
   unitPriceCents BigInt @map("unit_price_cents")
 
-  // Snapshot of specs at time of purchase (immutable)
-  specsSnapshot Json @default("{}") @map("specs_snapshot")
+  // Snapshots at time of purchase (immutable)
+  specsSnapshot    Json @default("{}") @map("specs_snapshot")
+  taxSnapshot      Json @default("{}") @map("tax_snapshot")
+  offerSnapshot    Json @default("{}") @map("offer_snapshot")
+  cashbackSnapshot Json @default("{}") @map("cashback_snapshot")
 
   @@map("order_items")
 }
@@ -295,4 +563,300 @@ model Otp {
 
   @@index([userId, code])
   @@map("otps")
+}
+
+// ============================================================
+// KATHMANDU-CENTRIC NEPAL DELIVERY COVERAGE & PRICING SYSTEM
+// 7 Provinces, 77 Districts, 753 Local Levels, 6,743 Wards, 125,587 Settlements
+// ============================================================
+
+enum DeliveryAccessStatus {
+  BIKE_DOOR
+  BIKE_HUB
+  FOUR_WHEELER_ONLY
+  PORTER_REQUIRED
+  SEASONAL
+  UNSERVICEABLE
+}
+
+enum LocalLevelType {
+  METROPOLITAN
+  SUB_METROPOLITAN
+  MUNICIPALITY
+  RURAL_MUNICIPALITY
+}
+
+enum TerrainType {
+  VALLEY
+  TERAI
+  HILLS
+  MOUNTAIN
+}
+
+enum RouteStatus {
+  VERIFIED_ACTIVE
+  PENDING_VERIFICATION
+  SEASONAL_RESTRICTED
+  UNSAFE_DISABLED
+  UNSERVICEABLE
+}
+
+model Province {
+  id             String          @id @default(uuid()) @db.Uuid
+  code           String          @unique
+  name           String          @unique
+  districts      District[]
+  deliveryHubs   DeliveryHub[]
+  deliveryPoints DeliveryPoint[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@map("provinces")
+}
+
+model District {
+  id                       String          @id @default(uuid()) @db.Uuid
+  provinceId               String          @map("province_id") @db.Uuid
+  province                 Province        @relation(fields: [provinceId], references: [id])
+  name                     String          @unique
+  headquarters             String?
+  terrainType              TerrainType     @default(HILLS) @map("terrain_type")
+  representativeDistanceKm Decimal         @default(0) @map("representative_distance_km") @db.Decimal(8, 2)
+  localLevels              LocalLevel[]
+  deliveryHubs             DeliveryHub[]
+  deliveryPoints           DeliveryPoint[]
+  createdAt                DateTime        @default(now()) @map("created_at")
+  updatedAt                DateTime        @updatedAt @map("updated_at")
+
+  @@index([provinceId])
+  @@map("districts")
+}
+
+model LocalLevel {
+  id             String          @id @default(uuid()) @db.Uuid
+  districtId     String          @map("district_id") @db.Uuid
+  district       District        @relation(fields: [districtId], references: [id])
+  name           String
+  levelType      LocalLevelType  @default(MUNICIPALITY) @map("level_type")
+  totalWards     Int             @default(9) @map("total_wards")
+  wards          Ward[]
+  deliveryPoints DeliveryPoint[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  @@unique([districtId, name])
+  @@map("local_levels")
+}
+
+model Ward {
+  id           String       @id @default(uuid()) @db.Uuid
+  localLevelId String       @map("local_level_id") @db.Uuid
+  localLevel   LocalLevel   @relation(fields: [localLevelId], references: [id])
+  wardNumber   Int          @map("ward_number")
+  settlements  Settlement[]
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  @@unique([localLevelId, wardNumber])
+  @@map("wards")
+}
+
+model Settlement {
+  id              String   @id @default(uuid()) @db.Uuid
+  wardId          String   @map("ward_id") @db.Uuid
+  ward            Ward     @relation(fields: [wardId], references: [id])
+  name            String
+  latitude        Decimal? @db.Decimal(9, 6)
+  longitude       Decimal? @db.Decimal(9, 6)
+  elevationMeters Int?     @map("elevation_meters")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([wardId, name])
+  @@map("settlements")
+}
+
+model DeliveryHub {
+  id                 String          @id @default(uuid()) @db.Uuid
+  warehouseCode      String          @unique @map("warehouse_code")
+  name               String
+  provinceId         String?         @map("province_id") @db.Uuid
+  province           Province?       @relation(fields: [provinceId], references: [id])
+  districtId         String?         @map("district_id") @db.Uuid
+  district           District?       @relation(fields: [districtId], references: [id])
+  municipality       String?
+  latitude           Decimal         @db.Decimal(9, 6)
+  longitude          Decimal         @db.Decimal(9, 6)
+  isOriginWarehouse  Boolean         @default(false) @map("is_origin_warehouse")
+  dispatchTime       String?         @map("dispatch_time")
+  serviceCoverage    String?         @map("service_coverage")
+  active             Boolean         @default(true)
+  deliveryPoints     DeliveryPoint[]
+  originRoadRoutes   RoadRoute[]     @relation("OriginHubRoutes")
+  deliveryQuotes     DeliveryQuote[] @relation("OriginHubQuotes")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@map("delivery_hubs")
+}
+
+model DeliveryPoint {
+  id              String               @id @default(uuid()) @db.Uuid
+  provinceId      String               @map("province_id") @db.Uuid
+  province        Province             @relation(fields: [provinceId], references: [id])
+  districtId      String               @map("district_id") @db.Uuid
+  district        District             @relation(fields: [districtId], references: [id])
+  localLevelId    String?              @map("local_level_id") @db.Uuid
+  localLevel      LocalLevel?          @relation(fields: [localLevelId], references: [id])
+  wardNumber      Int?                 @map("ward_number")
+  settlementName  String               @map("settlement_name")
+  latitude        Decimal              @db.Decimal(9, 6)
+  longitude       Decimal              @db.Decimal(9, 6)
+  nearestHubId    String?              @map("nearest_hub_id") @db.Uuid
+  nearestHub      DeliveryHub?         @relation(fields: [nearestHubId], references: [id])
+  accessStatus    DeliveryAccessStatus @default(BIKE_HUB) @map("access_status")
+  bikeAccessible  Boolean              @default(false) @map("bike_accessible")
+  seasonalAccess  Boolean              @default(false) @map("seasonal_access")
+  active          Boolean              @default(true)
+  lastVerifiedAt  DateTime?            @map("last_verified_at")
+  adminOverridden Boolean              @default(false) @map("admin_overridden")
+  overrideReason  String?              @map("override_reason")
+  roadRoutes      RoadRoute[]
+  deliveryQuotes  DeliveryQuote[]
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@index([provinceId, districtId, localLevelId])
+  @@index([nearestHubId])
+  @@map("delivery_points")
+}
+
+model RoadRoute {
+  id                       String              @id @default(uuid()) @db.Uuid
+  originHubId              String              @map("origin_hub_id") @db.Uuid
+  originHub                DeliveryHub         @relation("OriginHubRoutes", fields: [originHubId], references: [id])
+  destinationPointId       String              @map("destination_point_id") @db.Uuid
+  destinationPoint         DeliveryPoint       @relation(fields: [destinationPointId], references: [id])
+  roadDistanceKm           Decimal             @map("road_distance_km") @db.Decimal(8, 2)
+  estimatedDurationMinutes Int                 @map("estimated_duration_minutes")
+  terrainType              TerrainType         @map("terrain_type")
+  routeType                String              @map("route_type") // URBAN_ROAD, HIGHWAY, FEEDER_ROAD, GRAVEL_TRACK, TRAIL_PORTER
+  bikeAllowed              Boolean             @default(false) @map("bike_allowed")
+  routeStatus              RouteStatus         @default(VERIFIED_ACTIVE) @map("route_status")
+  seasonalRestriction      String?             @map("seasonal_restriction")
+  checkedAt                DateTime            @default(now()) @map("checked_at")
+  exceptions               DeliveryException[]
+
+  @@unique([originHubId, destinationPointId])
+  @@index([routeStatus])
+  @@map("road_routes")
+}
+
+model DeliveryZone {
+  id              String          @id @default(uuid()) @db.Uuid
+  code            String          @unique // ZONE_1, ZONE_2, ZONE_3, ZONE_4
+  name            String
+  description     String
+  deliveryPromise String          @map("delivery_promise")
+  minDays         Int             @default(1) @map("min_days")
+  maxDays         Int             @default(2) @map("max_days")
+  active          Boolean         @default(true)
+  sortOrder       Int             @default(0) @map("sort_order")
+  rates           DeliveryRate[]
+  quotes          DeliveryQuote[]
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@map("delivery_zones")
+}
+
+model DeliveryRate {
+  id                      String       @id @default(uuid()) @db.Uuid
+  zoneId                  String       @map("zone_id") @db.Uuid
+  zone                    DeliveryZone @relation(fields: [zoneId], references: [id])
+  baseRateCents           BigInt       @map("base_rate_cents") // First 2 kg
+  extraKgRateCents        BigInt       @default(10000) @map("extra_kg_rate_cents")
+  fuelSurchargePct        Decimal      @default(4.50) @map("fuel_surcharge_pct") @db.Decimal(5, 2)
+  codPercentage           Decimal      @default(1.50) @map("cod_percentage") @db.Decimal(5, 2)
+  minCodChargeCents       BigInt       @default(2500) @map("min_cod_charge_cents")
+  remoteChargeCents       BigInt       @default(0) @map("remote_charge_cents")
+  fragileChargeCents      BigInt       @default(0) @map("fragile_charge_cents")
+  insuranceRatePct        Decimal      @default(0) @map("insurance_rate_pct") @db.Decimal(5, 2)
+  oversizedChargeCents    BigInt       @default(0) @map("oversized_charge_cents")
+  returnChargeCents       BigInt       @default(0) @map("return_charge_cents")
+  failedAttemptCents      BigInt       @default(0) @map("failed_attempt_cents")
+  hubToDoorChargeCents    BigInt       @default(0) @map("hub_to_door_charge_cents")
+  seasonalSurchargeCents  BigInt       @default(0) @map("seasonal_surcharge_cents")
+  minFreeDeliveryCents    BigInt?      @map("min_free_delivery_cents")
+  active                  Boolean      @default(true)
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @updatedAt @map("updated_at")
+
+  @@index([zoneId, active])
+  @@map("delivery_rates")
+}
+
+model DeliveryQuote {
+  id                    String               @id @default(uuid()) @db.Uuid
+  orderId               String?              @map("order_id") @db.Uuid
+  order                 Order?               @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  originHubId           String               @map("origin_hub_id") @db.Uuid
+  originHub             DeliveryHub          @relation("OriginHubQuotes", fields: [originHubId], references: [id])
+  destinationPointId    String?              @map("destination_point_id") @db.Uuid
+  destinationPoint      DeliveryPoint?       @relation(fields: [destinationPointId], references: [id])
+  roadDistanceKm        Decimal              @map("road_distance_km") @db.Decimal(8, 2)
+  zoneId                String               @map("zone_id") @db.Uuid
+  zone                  DeliveryZone         @relation(fields: [zoneId], references: [id])
+  chargeableWeight      Int                  @map("chargeable_weight")
+  baseCharge            Decimal              @map("base_charge") @db.Decimal(10, 2)
+  extraWeightCharge     Decimal              @default(0) @map("extra_weight_charge") @db.Decimal(10, 2)
+  fuelCharge            Decimal              @default(0) @map("fuel_charge") @db.Decimal(10, 2)
+  codCharge             Decimal              @default(0) @map("cod_charge") @db.Decimal(10, 2)
+  remoteCharge          Decimal              @default(0) @map("remote_charge") @db.Decimal(10, 2)
+  insuranceCharge       Decimal              @default(0) @map("insurance_charge") @db.Decimal(10, 2)
+  fragileCharge         Decimal              @default(0) @map("fragile_charge") @db.Decimal(10, 2)
+  returnCharge          Decimal              @default(0) @map("return_charge") @db.Decimal(10, 2)
+  discount              Decimal              @default(0) @db.Decimal(10, 2)
+  totalCharge           Decimal              @map("total_charge") @db.Decimal(10, 2)
+  actualCourierCost     Decimal?             @map("actual_courier_cost") @db.Decimal(10, 2)
+  estimatedDeliveryDays String               @map("estimated_delivery_days")
+  accessStatus          DeliveryAccessStatus @default(BIKE_HUB) @map("access_status")
+  quoteExpiry           DateTime             @map("quote_expiry")
+  attempts              DeliveryAttempt[]
+  createdAt             DateTime             @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@index([zoneId, createdAt])
+  @@map("delivery_quotes")
+}
+
+model DeliveryAttempt {
+  id                String         @id @default(uuid()) @db.Uuid
+  orderId           String         @map("order_id") @db.Uuid
+  order             Order          @relation(fields: [orderId], references: [id])
+  quoteId           String?        @map("quote_id") @db.Uuid
+  quote             DeliveryQuote? @relation(fields: [quoteId], references: [id])
+  attemptNumber     Int            @default(1) @map("attempt_number")
+  attemptStatus     String         @map("attempt_status") // OUT_FOR_DELIVERY, DELIVERED, FAILED, RETURN_TO_ORIGIN
+  failureReason     String?        @map("failure_reason")
+  actualCourierCost Decimal?       @map("actual_courier_cost") @db.Decimal(10, 2)
+  attemptedAt       DateTime       @default(now()) @map("attempted_at")
+
+  @@index([orderId])
+  @@map("delivery_attempts")
+}
+
+model DeliveryException {
+  id            String     @id @default(uuid()) @db.Uuid
+  orderId       String?    @map("order_id") @db.Uuid
+  order         Order?     @relation(fields: [orderId], references: [id])
+  routeId       String?    @map("route_id") @db.Uuid
+  route         RoadRoute? @relation(fields: [routeId], references: [id])
+  exceptionType String     @map("exception_type") // LANDSLIDE, SEASONAL_CLOSURE, UNREACHABLE_ADDRESS, REFUSED_COD, WEATHER_DELAY
+  severity      String     @default("MEDIUM")
+  notes         String?    @db.Text
+  resolved      Boolean    @default(false)
+  reportedAt    DateTime   @default(now()) @map("reported_at")
+  resolvedAt    DateTime?  @map("resolved_at")
+
+  @@index([resolved, reportedAt])
+  @@map("delivery_exceptions")
 }

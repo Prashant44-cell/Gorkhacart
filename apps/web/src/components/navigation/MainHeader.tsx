@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -15,8 +15,7 @@ import {
   Heart, 
   Star, 
   RotateCcw, 
-  LogOut, 
-  SlidersHorizontal,
+  LogOut,
   ArrowRight,
   TrendingUp
 } from "lucide-react";
@@ -24,6 +23,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useCartStore, calculateCartTotals } from "@/store/cart-store";
 import { useLanguageStore } from "@/store/language-store";
 import { useCommandPaletteStore } from "@/store/command-palette-store";
+import { ThemeSelector } from "@/components/theme/ThemeSelector";
 
 const TRENDING_SEARCHES = [
   "Air Fryer",
@@ -51,17 +51,17 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isCartHovered, setIsCartHovered] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [cartBouncing, setCartBouncing] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const { subtotal: totalPrice, totalQuantity: totalItems } = useMemo(() => calculateCartTotals(items), [items]);
   const prevItemsRef = useRef(totalItems);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (mounted && totalItems > prevItemsRef.current) {
@@ -112,7 +112,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
             setActiveCategories(json.data);
           }
         }
-      } catch (e) {}
+      } catch {}
     }
     loadCats();
   }, []);
@@ -125,12 +125,12 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
     : [];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#EAF5FF] border-b border-[#D6EBFF] shadow-xs">
+    <header className="relative z-40 w-full bg-surface-header border-b border-border-default">
       <div className="container mx-auto px-4 h-[75px] md:h-[82px] flex items-center justify-between gap-4">
         {/* Mobile Hamburger Menu Toggle */}
         <button
           onClick={onMobileMenuToggle}
-          className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-white/80 transition-colors"
+          className="lg:hidden p-2 rounded-lg text-text-primary hover:bg-surface-elevated transition-colors"
           aria-label="Open Navigation Menu"
         >
           <Menu size={24} />
@@ -150,12 +150,12 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <span className="font-outfit font-extrabold text-2xl md:text-[26px] tracking-tight text-[#263746] leading-none">
-                Gorkha<span className="text-[#F85606]">cart</span>
+              <span className="font-outfit font-semibold text-2xl md:text-[26px] tracking-tight text-text-primary leading-none">
+                Gorkha<span className="text-text-accent">cart</span>
               </span>
             </div>
             <div className="flex items-center gap-1 mt-0.5">
-              <span className="text-[10px] font-bold text-sky-800 tracking-wider uppercase bg-white/90 px-1.5 py-0.2 rounded border border-[#D6EBFF] flex items-center gap-1 shadow-2xs">
+              <span className="text-[10px] font-medium text-text-info tracking-wider uppercase bg-surface-info-soft px-1.5 py-0.2 rounded border border-border-default flex items-center gap-1 shadow-2xs">
                 <span>🇳🇵</span> Made in Nepal
               </span>
             </div>
@@ -169,7 +169,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
         >
           <form 
             onSubmit={handleSearchSubmit}
-            className="flex items-center rounded-lg overflow-hidden border-2 border-[#D6EBFF] focus-within:border-[#2997E8] bg-white shadow-xs focus-within:shadow-md transition-all duration-200"
+            className="flex items-center rounded-lg overflow-hidden border-2 border-input-border focus-within:border-focus-ring bg-input-background shadow-xs focus-within:shadow-md transition-all duration-200"
           >
             <input
               type="text"
@@ -177,14 +177,14 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               placeholder={t("search.placeholder")}
-              className="w-full py-2.5 px-4 text-sm text-[#263746] bg-transparent placeholder-[#71869A] focus:outline-none"
+              className="w-full py-2.5 px-4 text-sm text-text-primary bg-transparent placeholder:text-placeholder-text border-none focus:outline-none"
               aria-label="Search products, brands and more"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors mr-1"
+                className="p-1.5 text-text-muted hover:text-text-primary transition-colors mr-1"
                 aria-label="Clear search"
               >
                 <X size={16} />
@@ -194,7 +194,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden lg:inline-flex items-center gap-1 px-2 py-1 mr-2 text-[10px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 hover:text-gray-900 rounded-md transition-colors border border-gray-200 shrink-0 shadow-2xs"
+              className="hidden lg:inline-flex items-center gap-1 px-2 py-1 mr-2 text-[10px] font-bold text-text-secondary bg-surface-secondary hover:bg-surface-elevated hover:text-text-primary rounded-md transition-colors border border-border-default shrink-0 shadow-2xs"
               title="Global Command Palette (Cmd+K / Ctrl+K)"
               aria-label="Open command palette"
             >
@@ -202,7 +202,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
             </button>
             <button
               type="submit"
-              className="bg-[#F85606] hover:bg-[#e04e05] active:scale-[0.98] text-white px-6 py-2.5 h-full flex items-center justify-center font-bold transition-all shadow-xs"
+              className="btn-primary-orange px-6 py-2.5 h-full flex items-center justify-center font-bold transition-all shadow-xs"
               aria-label="Submit Search"
             >
               <Search size={19} />
@@ -211,11 +211,11 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
 
           {/* Autocomplete Suggestions Dropdown */}
           {isSearchFocused && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+            <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface-elevated rounded-xl shadow-xl border border-border-default overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
               {/* Category Matches */}
               {matchingCategories.length > 0 && (
-                <div className="p-3 border-b border-gray-100 bg-gray-50/70">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                <div className="p-3 border-b border-border-subtle bg-surface-secondary">
+                  <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-2">
                     Matching Categories
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
                       <button
                         key={cat.slug}
                         onClick={() => handleSelectSuggestion(cat.name)}
-                        className="text-xs px-2.5 py-1 rounded-md bg-white border border-gray-200 text-gray-700 hover:border-sky-500 hover:text-sky-600 transition-colors"
+                        className="text-xs px-2.5 py-1 rounded-md bg-surface-primary border border-border-default text-text-primary hover:border-accent-info hover:text-text-info transition-colors"
                       >
                         in <span className="font-semibold">{cat.name}</span>
                       </button>
@@ -234,8 +234,8 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
 
               {/* Trending Searches in Nepal */}
               <div className="p-3">
-                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <TrendingUp size={13} className="text-sky-600" />
+                <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <TrendingUp size={13} className="text-text-info" />
                   Trending in Nepal
                 </p>
                 <div className="space-y-1">
@@ -243,13 +243,13 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
                     <button
                       key={item}
                       onClick={() => handleSelectSuggestion(item)}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 rounded-md transition-colors flex items-center justify-between group"
+                      className="w-full text-left px-3 py-2 text-xs font-medium text-text-primary hover:bg-surface-info-soft hover:text-text-info rounded-md transition-colors flex items-center justify-between group"
                     >
                       <span className="flex items-center gap-2">
-                        <Search size={13} className="text-gray-400 group-hover:text-sky-600" />
+                        <Search size={13} className="text-text-muted group-hover:text-text-info" />
                         {item}
                       </span>
-                      <ArrowRight size={12} className="text-gray-300 group-hover:text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ArrowRight size={12} className="text-text-muted group-hover:text-text-info opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
                     </button>
                   ))}
                 </div>
@@ -260,6 +260,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
 
         {/* Right Section: Customer Account & Shopping Cart */}
         <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+          <ThemeSelector />
           {/* Quick Add Item button for sellers */}
           
 
@@ -276,85 +277,85 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
               onMouseEnter={() => {
                 if (mounted && user) setIsAccountOpen(true);
               }}
-              className="flex items-center gap-2 p-1.5 rounded-lg text-gray-700 hover:text-sky-600 hover:bg-sky-50/60 transition-colors group"
+              className="flex items-center gap-2 p-1.5 rounded-lg text-text-secondary hover:text-text-info hover:bg-surface-primary/80 transition-colors group"
               aria-expanded={isAccountOpen}
               aria-haspopup="true"
             >
-              <div className="w-9 h-9 rounded-full bg-gray-100 group-hover:bg-sky-100 text-gray-600 group-hover:text-sky-600 flex items-center justify-center transition-colors">
-                <User size={19} />
+              <div className="w-9 h-9 rounded-full bg-surface-secondary group-hover:bg-surface-info-soft text-text-secondary group-hover:text-text-info flex items-center justify-center transition-colors border border-border-subtle">
+                <User size={19} aria-hidden="true" />
               </div>
               <div className="text-left hidden xl:block">
-                <p className="text-[11px] text-gray-500 font-medium leading-tight">
+                <p className="text-[11px] text-text-muted font-medium leading-tight">
                   {mounted && user ? "Welcome back" : "Hello, Sign In"}
                 </p>
-                <p className="text-xs font-bold text-gray-800 leading-tight group-hover:text-sky-600">
+                <p className="text-xs font-bold text-text-primary leading-tight group-hover:text-text-info">
                   {mounted && user ? user.name : "My Account"}
                 </p>
               </div>
-              {mounted && user && <ChevronDown size={14} className="text-gray-400 hidden xl:block" />}
+              {mounted && user && <ChevronDown size={14} className="text-text-muted hidden xl:block" aria-hidden="true" />}
             </button>
 
             {/* Authenticated Customer Dropdown */}
             {mounted && user && isAccountOpen && (
               <div 
                 onMouseLeave={() => setIsAccountOpen(false)}
-                className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+                className="absolute right-0 top-full mt-2 w-64 bg-surface-elevated rounded-xl shadow-xl border border-border-default py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
               >
-                <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/70">
-                  <p className="text-xs text-gray-500">Signed in as</p>
-                  <p className="text-sm font-bold text-gray-900 truncate">{user.email}</p>
+                <div className="px-4 py-2.5 border-b border-border-subtle bg-surface-secondary">
+                  <p className="text-xs text-text-muted">Signed in as</p>
+                  <p className="text-sm font-bold text-text-primary truncate">{user.email}</p>
                 </div>
                 <div className="py-1">
                   <Link
                     href="/profile"
                     onClick={() => setIsAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-secondary hover:bg-surface-info-soft hover:text-text-info transition-colors"
                   >
-                    <User size={15} className="text-gray-400" />
+                    <User size={15} className="text-text-muted" aria-hidden="true" />
                     <span>{t("account.myAccount")}</span>
                   </Link>
                   <Link
                     href="/profile#orders"
                     onClick={() => setIsAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-secondary hover:bg-surface-info-soft hover:text-text-info transition-colors"
                   >
-                    <Package size={15} className="text-gray-400" />
+                    <Package size={15} className="text-text-muted" aria-hidden="true" />
                     <span>{t("account.orders")}</span>
                   </Link>
                   <Link
                     href="/profile#wishlist"
                     onClick={() => setIsAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-secondary hover:bg-surface-info-soft hover:text-text-info transition-colors"
                   >
-                    <Heart size={15} className="text-gray-400" />
+                    <Heart size={15} className="text-text-muted" aria-hidden="true" />
                     <span>{t("account.wishlist")}</span>
                   </Link>
                   <Link
                     href="/profile#reviews"
                     onClick={() => setIsAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-secondary hover:bg-surface-info-soft hover:text-text-info transition-colors"
                   >
-                    <Star size={15} className="text-gray-400" />
+                    <Star size={15} className="text-text-muted" aria-hidden="true" />
                     <span>{t("account.reviews")}</span>
                   </Link>
                   <Link
                     href="/profile#returns"
                     onClick={() => setIsAccountOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-sky-50 hover:text-sky-600 transition-colors"
+                    className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-secondary hover:bg-surface-info-soft hover:text-text-info transition-colors"
                   >
-                    <RotateCcw size={15} className="text-gray-400" />
+                    <RotateCcw size={15} className="text-text-muted" aria-hidden="true" />
                     <span>{t("account.returns")}</span>
                   </Link>
-                  <div className="my-1 border-t border-gray-100"></div>
+                  <div className="my-1 border-t border-border-subtle"></div>
                   <button
                     onClick={() => {
                       logout();
                       setIsAccountOpen(false);
                       router.push("/");
                     }}
-                    className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                    className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-text-danger hover:bg-surface-danger-soft transition-colors"
                   >
-                    <LogOut size={15} className="text-red-500" />
+                    <LogOut size={15} className="text-text-danger" aria-hidden="true" />
                     <span>{t("account.logout")}</span>
                   </button>
                 </div>
@@ -370,22 +371,22 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
           >
             <button
               onClick={() => toggleDrawer(true)}
-              className="flex items-center gap-2.5 p-1.5 rounded-lg text-gray-700 hover:text-[#2997E8] hover:bg-white/80 transition-colors group"
+              className="flex items-center gap-2.5 p-1.5 rounded-lg text-text-secondary hover:text-text-info hover:bg-surface-primary/80 transition-colors group"
               aria-label={`Shopping Cart with ${!isRestoring && hasHydrated ? totalItems : 0} items`}
             >
-              <div className={`relative w-9 h-9 rounded-full bg-white group-hover:bg-sky-50 text-gray-700 group-hover:text-[#2997E8] flex items-center justify-center border border-[#D6EBFF] shadow-2xs transition-all ${cartBouncing ? "animate-cart-bounce" : ""}`}>
-                <ShoppingCart size={19} />
+              <div className={`relative w-9 h-9 rounded-full bg-surface-primary group-hover:bg-surface-info-soft text-text-primary group-hover:text-text-info flex items-center justify-center border border-border-default shadow-2xs transition-all ${cartBouncing ? "animate-cart-bounce" : ""}`}>
+                <ShoppingCart size={19} aria-hidden="true" />
                 {!isRestoring && hasHydrated && totalItems > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-[#F85606] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-xs">
+                  <span className="absolute -top-1.5 -right-1.5 bg-accent-primary text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-surface-primary shadow-xs">
                     {totalItems > 99 ? "99+" : totalItems}
                   </span>
                 )}
               </div>
               <div className="text-left hidden xl:block">
-                <p className="text-[11px] text-[#71869A] font-medium leading-tight">Cart</p>
-                <p className="text-xs font-bold text-[#F85606] leading-tight">
+                <p className="text-[11px] text-text-muted font-medium leading-tight">Cart</p>
+                <p className="text-xs font-bold text-text-accent leading-tight">
                   {isRestoring || !hasHydrated ? (
-                    <span className="inline-block w-12 h-3 bg-gray-200/80 rounded animate-pulse" />
+                    <span className="inline-block w-12 h-3 bg-surface-secondary rounded animate-pulse" />
                   ) : totalItems > 0 ? (
                     `Rs. ${totalPrice.toLocaleString()}`
                   ) : (
@@ -397,13 +398,13 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
 
             {/* Quick Cart Hover Dropdown Preview */}
             {isCartHovered && mounted && items.length > 0 && (
-              <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150 hidden md:block">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-3">
-                  <span className="text-xs font-bold text-gray-700">Recently Added ({totalItems})</span>
+              <div className="absolute right-0 top-full mt-2 w-80 bg-surface-elevated rounded-xl shadow-xl border border-border-default p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150 hidden md:block">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2 mb-3">
+                  <span className="text-xs font-bold text-text-primary">Recently Added ({totalItems})</span>
                   <Link 
                     href="/checkout"
                     onClick={() => setIsCartHovered(false)}
-                    className="text-[11px] text-[#2997E8] font-semibold hover:underline"
+                    className="text-[11px] text-text-info font-semibold hover:underline"
                   >
                     View All
                   </Link>
@@ -411,7 +412,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
                 <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
                   {items.slice(0, 3).map((item) => (
                     <div key={item.product.id} className="flex items-center gap-3">
-                      <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden relative shrink-0 border border-gray-200">
+                      <div className="w-12 h-12 bg-surface-secondary rounded-lg overflow-hidden relative shrink-0 border border-border-default">
                         <Image
                           src={item.product.images?.[0] || "/icon.png"}
                           alt={item.product.name}
@@ -420,25 +421,25 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-gray-800 truncate">{item.product.name}</p>
-                        <p className="text-[11px] text-gray-500">Qty: {item.quantity}</p>
+                        <p className="text-xs font-medium text-text-primary truncate">{item.product.name}</p>
+                        <p className="text-[11px] text-text-muted">Qty: {item.quantity}</p>
                       </div>
-                      <span className="text-xs font-bold text-[#F85606]">
+                      <span className="text-xs font-bold text-text-accent">
                         Rs. {(item.product.basePrice * item.quantity).toLocaleString()}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="border-t border-gray-100 pt-3 mt-3 flex items-center justify-between">
-                  <span className="text-xs text-gray-500">Subtotal:</span>
-                  <span className="text-sm font-bold text-gray-900">Rs. {totalPrice.toLocaleString()}</span>
+                <div className="border-t border-border-subtle pt-3 mt-3 flex items-center justify-between">
+                  <span className="text-xs text-text-muted">Subtotal:</span>
+                  <span className="text-sm font-bold text-text-primary">Rs. {totalPrice.toLocaleString()}</span>
                 </div>
                 <button
                   onClick={() => {
                     setIsCartHovered(false);
                     toggleDrawer(true);
                   }}
-                  className="w-full mt-3 py-2 px-4 rounded-lg bg-[#F85606] hover:bg-[#e04e05] active:scale-[0.98] text-white text-xs font-bold transition-all shadow-xs"
+                  className="w-full mt-3 py-2 px-4 rounded-lg btn-primary-orange text-xs font-bold shadow-xs"
                 >
                   {t("cart.checkout")}
                 </button>
@@ -450,20 +451,20 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
 
       {/* Mobile Search Bar Row */}
       <div className="px-4 pb-3 md:hidden">
-        <form onSubmit={handleSearchSubmit} className="flex items-center rounded-lg overflow-hidden border border-[#D6EBFF] focus-within:border-[#2997E8] bg-white shadow-xs">
+        <form onSubmit={handleSearchSubmit} className="flex items-center rounded-lg overflow-hidden border border-input-border focus-within:border-focus-ring bg-input-background shadow-xs">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("search.placeholder")}
-            className="w-full py-2 px-3 text-xs text-[#263746] bg-transparent placeholder-[#71869A] focus:outline-none"
+            className="w-full py-2 px-3 text-xs text-text-primary bg-transparent placeholder:text-placeholder-text focus:outline-none border-none"
           />
           <button
             type="submit"
-            className="bg-[#F85606] hover:bg-[#e04e05] text-white px-4 py-2 flex items-center justify-center font-bold transition-colors"
+            className="btn-primary-orange px-4 py-2 flex items-center justify-center font-bold"
             aria-label="Search"
           >
-            <Search size={16} />
+            <Search size={16} aria-hidden="true" />
           </button>
         </form>
       </div>

@@ -111,22 +111,22 @@ export function ConfirmDialog({
   // Severity-dependent colors & icons
   const severityConfig = {
     warning: {
-      badgeBg: "bg-amber-100 text-amber-700",
-      border: "border-amber-200",
-      btnBg: "bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white focus:ring-amber-500",
-      icon: <AlertTriangle className="h-6 w-6 text-amber-600" aria-hidden="true" />,
+      badgeBg: "bg-surface-warning-soft text-text-warning border border-border-default",
+      border: "border-border-default",
+      btnBg: "btn-primary-orange focus:ring-focus-ring",
+      icon: <AlertTriangle className="h-6 w-6 text-text-warning" aria-hidden="true" />,
     },
     danger: {
-      badgeBg: "bg-red-100 text-red-700",
-      border: "border-red-200",
-      btnBg: "bg-red-600 hover:bg-red-700 active:bg-red-800 text-white focus:ring-red-500",
-      icon: <AlertTriangle className="h-6 w-6 text-red-600" aria-hidden="true" />,
+      badgeBg: "bg-surface-danger-soft text-text-danger border border-border-default",
+      border: "border-border-default",
+      btnBg: "bg-accent-danger-solid hover:opacity-90 text-white focus:ring-focus-ring",
+      icon: <AlertTriangle className="h-6 w-6 text-text-danger" aria-hidden="true" />,
     },
     critical: {
-      badgeBg: "bg-red-200 text-red-900 font-bold",
-      border: "border-red-300",
-      btnBg: "bg-red-700 hover:bg-red-800 active:bg-red-900 text-white focus:ring-red-600",
-      icon: <AlertOctagon className="h-6 w-6 text-red-700" aria-hidden="true" />,
+      badgeBg: "bg-surface-danger-soft text-text-danger border border-border-default font-bold",
+      border: "border-border-default",
+      btnBg: "bg-accent-danger-solid hover:opacity-90 text-white focus:ring-focus-ring",
+      icon: <AlertOctagon className="h-6 w-6 text-text-danger" aria-hidden="true" />,
     },
   };
 
@@ -142,7 +142,8 @@ export function ConfirmDialog({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-neutral-900/60 backdrop-blur-xs transition-opacity"
+        style={{ backgroundColor: "var(--surface-overlay)" }}
+        className="fixed inset-0 backdrop-blur-xs transition-opacity"
         onClick={() => {
           if (!busy) onClose();
         }}
@@ -153,7 +154,7 @@ export function ConfirmDialog({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-lg rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl focus:outline-none sm:p-7"
+        className="relative w-full max-w-lg rounded-2xl border border-border-default bg-surface-elevated p-6 shadow-2xl focus:outline-none sm:p-7"
       >
         {/* Header with Close Button */}
         <div className="flex items-start justify-between gap-4">
@@ -165,7 +166,7 @@ export function ConfirmDialog({
               <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold uppercase tracking-wider ${activeConfig.badgeBg}`}>
                 {severity === "critical" ? "Critical Action" : severity === "danger" ? "Danger Zone" : "Warning"}
               </span>
-              <h2 id="confirm-dialog-title" className="text-lg font-bold text-neutral-900 sm:text-xl">
+              <h2 id="confirm-dialog-title" className="text-lg font-bold text-text-primary sm:text-xl">
                 {title}
               </h2>
             </div>
@@ -176,24 +177,24 @@ export function ConfirmDialog({
             onClick={onClose}
             disabled={busy}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition-colors cursor-pointer disabled:opacity-50"
+            className="rounded-lg p-1.5 text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Message */}
-        <p id="confirm-dialog-description" className="mt-4 text-sm text-neutral-600">
+        <p id="confirm-dialog-description" className="mt-4 text-sm text-text-secondary">
           {message}
         </p>
 
         {/* Consequence Warning Bullets */}
         {consequences && consequences.length > 0 && (
-          <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/80 p-3.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+          <div className="mt-4 rounded-xl border border-border-default bg-surface-secondary p-3.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Consequences:
             </h4>
-            <ul className="mt-2 space-y-1.5 text-xs text-neutral-600 list-disc list-inside">
+            <ul className="mt-2 space-y-1.5 text-xs text-text-secondary list-disc list-inside">
               {consequences.map((c, idx) => (
                 <li key={idx} className="leading-relaxed">
                   {c}
@@ -205,9 +206,9 @@ export function ConfirmDialog({
 
         {/* Typed Confirmation Phrase Input (Tier 2) */}
         {requireTypedConfirmation && (
-          <div className="mt-5 space-y-2 rounded-xl border border-red-200 bg-red-50/40 p-4">
-            <label htmlFor="confirm-phrase-input" className="block text-xs font-semibold text-neutral-800">
-              To proceed, please type <strong className="font-mono text-red-700">{typedPhrase}</strong> below:
+          <div className="mt-5 space-y-2 rounded-xl border border-border-default bg-surface-danger-soft p-4">
+            <label htmlFor="confirm-phrase-input" className="block text-xs font-semibold text-text-primary">
+              To proceed, please type <strong className="font-mono text-text-danger">{typedPhrase}</strong> below:
             </label>
             <input
               id="confirm-phrase-input"
@@ -223,7 +224,7 @@ export function ConfirmDialog({
               }}
               disabled={busy}
               placeholder={typedPhrasePlaceholder || `Type "${typedPhrase}" to confirm`}
-              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-mono text-neutral-900 shadow-2xs placeholder:text-neutral-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+              className="w-full rounded-lg border border-input-border bg-input-background px-3 py-2 text-sm font-mono text-text-primary shadow-2xs placeholder:text-placeholder-text focus:border-focus-ring focus:outline-none focus:ring-2 focus:ring-focus-ring/25"
               autoComplete="off"
               spellCheck="false"
             />
@@ -231,12 +232,12 @@ export function ConfirmDialog({
         )}
 
         {/* Action Buttons */}
-        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-neutral-100">
+        <div className="mt-6 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-border-subtle">
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="w-full sm:w-auto rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-2xs hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto rounded-xl border border-border-default bg-surface-primary px-4 py-2.5 text-sm font-medium text-text-primary shadow-2xs hover:bg-surface-secondary active:bg-surface-elevated transition-colors cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>

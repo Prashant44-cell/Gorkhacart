@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { webCatalogStore } from "@/lib/catalog-store";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to load categories",
+        error: publicApiError(error, "Failed to load categories"),
       },
       { status: 500 }
     );

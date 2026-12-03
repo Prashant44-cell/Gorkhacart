@@ -1,19 +1,68 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
 @theme {
-  --color-gk-white: #FFFFFF;
-  --color-gk-header: #EAF5FF;
-  --color-gk-category: #F5FAFF;
-  --color-gk-border-blue: #D6EBFF;
-  --color-gk-orange: #F85606;
-  --color-gk-orange-hover: #e04e05;
-  --color-gk-orange-active: #c74304;
-  --color-gk-blue-accent: #2997E8;
-  --color-gk-blue-deep: #125B96;
-  --color-gk-text-primary: #263746;
-  --color-gk-text-secondary: #596777;
-  --color-gk-text-muted: #71869A;
-  --color-gk-border-neutral: #D9E2EA;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
+  /* Centralized Semantic Token Bindings */
+  --color-surface-page: var(--surface-page);
+  --color-surface-primary: var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-header: var(--surface-header);
+  --color-surface-category: var(--surface-category);
+  --color-surface-accent-soft: var(--surface-accent-soft);
+  --color-surface-info-soft: var(--surface-info-soft);
+  --color-surface-success-soft: var(--surface-success-soft);
+  --color-surface-warning-soft: var(--surface-warning-soft);
+  --color-surface-danger-soft: var(--surface-danger-soft);
+  --color-surface-brand-bar: var(--surface-brand-bar);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+  --color-text-accent: var(--accent-text);
+  --color-text-info: var(--accent-info);
+  --color-text-success: var(--accent-success);
+  --color-text-warning: var(--accent-warning);
+  --color-text-danger: var(--accent-danger);
+
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-success: var(--accent-success);
+  --color-accent-warning: var(--accent-warning);
+  --color-accent-danger: var(--accent-danger);
+  --color-accent-info: var(--accent-info);
+  --color-accent-danger-solid: var(--accent-danger-solid);
+  --color-accent-success-solid: var(--accent-success-solid);
+
+  --color-focus-ring: var(--focus-ring);
+  --color-input-background: var(--input-background);
+  --color-input-border: var(--input-border);
+  --color-placeholder-text: var(--placeholder-text);
+
+  /* Legacy GorkhaKart aliases */
+  --color-gk-white: var(--surface-primary);
+  --color-gk-header: var(--surface-header);
+  --color-gk-category: var(--surface-category);
+  --color-gk-border-blue: var(--gk-border-soft-blue);
+  --color-gk-orange: var(--accent-primary);
+  --color-gk-orange-hover: var(--accent-hover);
+  --color-gk-orange-active: var(--gk-orange-active);
+  --color-gk-blue-accent: var(--gk-blue-accent);
+  --color-gk-blue-deep: var(--gk-blue-deep);
+  --color-gk-text-primary: var(--text-primary);
+  --color-gk-text-secondary: var(--text-secondary);
+  --color-gk-text-muted: var(--text-muted);
+  --color-gk-border-neutral: var(--border-default);
 }
 
 :root {
@@ -21,83 +70,157 @@
   --font-inter: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-outfit: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* 60-30-10 Centralized Color Design System */
-  --gk-bg-primary: #FFFFFF;
-  --gk-header-bg: #EAF5FF;
-  --gk-category-bg: #F5FAFF;
-  --gk-border-soft-blue: #D6EBFF;
-  --gk-border-neutral: #D9E2EA;
+  /* Airy, Eye-Friendly Light Mode Surfaces */
+  --surface-page: #F8FAFC;
+  --surface-primary: #FFFFFF;
+  --surface-secondary: #F1F5F9;
+  --surface-elevated: #FFFFFF;
+  --surface-overlay: rgba(51, 65, 85, 0.36);
+  --surface-header: #FFFFFF;
+  --surface-category: #F8FAFC;
+  --surface-accent-soft: #FFF7ED;
+  --surface-info-soft: #F0F9FF;
+  --surface-success-soft: #F0FDF4;
+  --surface-warning-soft: #FFFBEB;
+  --surface-danger-soft: #FEF2F2;
+  --surface-brand-bar: #C2410C;
 
+  /* Gentle Light Mode Semantic Text Tokens (WCAG 2.2 AA >= 4.5:1) */
+  --text-primary: #334155;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  /* Delicate Light Mode Borders & Form Controls */
+  --border-default: #E2E8F0;
+  --border-subtle: #F1F5F9;
+  --input-background: #FFFFFF;
+  --input-border: #64748B;
+  --placeholder-text: #64748B;
+
+  /* Brand & Semantic Accents (Preserving GorkhaKart Orange & Soft Sky Blue) */
+  --accent-primary: #C2410C;
+  --accent-hover: #9A3412;
+  --accent-text: #C2410C;
+  --accent-info: #0369A1;
+  --accent-success: #047857;
+  --accent-warning: #B45309;
+  --accent-danger: #B91C1C;
+  --accent-danger-solid: #DC2626;
+  --accent-success-solid: #059669;
+  --focus-ring: #0284C7;
+
+  /* Legacy GorkhaKart Tokens */
+  --gk-bg-primary: var(--surface-page);
+  --gk-header-bg: var(--surface-header);
+  --gk-category-bg: var(--surface-category);
+  --gk-border-soft-blue: #BAE6FD;
+  --gk-border-neutral: var(--border-default);
   --gk-orange-primary: #F85606;
-  --gk-orange-hover: #e04e05;
-  --gk-orange-active: #c74304;
+  --gk-orange-hover: #E04E05;
+  --gk-orange-active: #C2410C;
+  --gk-blue-accent: #0284C7;
+  --gk-blue-deep: #0369A1;
+  --gk-text-primary: var(--text-primary);
+  --gk-text-secondary: var(--text-secondary);
+  --gk-text-muted: var(--text-muted);
 
-  --gk-blue-accent: #2997E8;
-  --gk-blue-deep: #125B96;
-
-  --gk-text-primary: #263746;
-  --gk-text-secondary: #596777;
-  --gk-text-muted: #71869A;
-
-  /* Motion Tokens */
+  /* Motion & Card Glow Tokens */
   --gk-transition-fast: 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --gk-transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
   --gk-transition-dropdown: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --gk-product-glow-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.14), 0 4px 10px -2px rgba(248, 86, 6, 0.08);
+}
 
-  /* Product-Card Exclusive Glow Tokens */
-  --gk-product-glow-shadow: 0 12px 24px -4px rgba(41, 151, 232, 0.22), 0 4px 12px -2px rgba(41, 151, 232, 0.14), 0 0 0 1px rgba(248, 86, 6, 0.12);
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-page: #0F172A;
+  --surface-primary: #111827;
+  --surface-secondary: #1E293B;
+  --surface-elevated: #1F2937;
+  --surface-overlay: rgba(2, 6, 23, 0.68);
+  --surface-header: #0F172A;
+  --surface-category: #111827;
+  --surface-accent-soft: #431407;
+  --surface-info-soft: #082F49;
+  --surface-success-soft: #052E16;
+  --surface-warning-soft: #451A03;
+  --surface-danger-soft: #450A0A;
+  --surface-brand-bar: #C2410C;
+
+  --text-primary: #E2E8F0;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-inverse: #0F172A;
+
+  --border-default: #334155;
+  --border-subtle: #1E293B;
+  --input-background: #0F172A;
+  --input-border: #94A3B8;
+  --placeholder-text: #CBD5E1;
+
+  --accent-primary: #C2410C;
+  --accent-hover: #EA580C;
+  --accent-text: #FB923C;
+  --accent-info: #38BDF8;
+  --accent-success: #4ADE80;
+  --accent-warning: #FBBF24;
+  --accent-danger: #F87171;
+  --accent-danger-solid: #EF4444;
+  --accent-success-solid: #10B981;
+  --focus-ring: #60A5FA;
+
+  --gk-border-soft-blue: #1E3A5F;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 124px;
 }
 
 :focus-visible {
-  outline: 2px solid #0f136d;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 @layer base {
   body {
-    background-color: #FFFFFF;
-    color: #263746;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
     font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   ::selection {
-    background-color: rgba(41, 151, 232, 0.2);
-    color: #125B96;
+    background-color: rgba(2, 132, 199, 0.22);
+    color: var(--text-primary);
   }
 }
 
-/* ============================================================
-   PRODUCT CARDS — EXCLUSIVE GLOW & IMAGE ZOOM EFFECT
-   Mandatory: Applied exclusively to product cards and their images.
-   Other sections must NEVER receive this glow effect.
-============================================================ */
 .product-card-exclusive {
-  background-color: #FFFFFF;
-  border: 1px solid var(--gk-border-neutral);
-  border-radius: 0.5rem;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 220ms ease;
-  will-change: transform, box-shadow;
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 200ms ease,
+              background-color 180ms ease;
 }
 
 @media (hover: hover) {
   .product-card-exclusive:hover,
   .product-card-exclusive:focus-within {
     transform: translateY(-3px);
-    border-color: rgba(41, 151, 232, 0.45);
+    border-color: var(--accent-info);
     box-shadow: var(--gk-product-glow-shadow);
   }
 
   .product-card-exclusive .product-image-container {
     overflow: hidden;
     position: relative;
-    border-radius: 0.5rem 0.5rem 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
   }
 
   .product-card-exclusive .product-image-zoom {
@@ -111,22 +234,20 @@ html {
   }
 }
 
-/* Primary Purchase Action Button */
 .btn-primary-orange {
-  background-color: var(--gk-orange-primary);
+  background-color: var(--accent-primary);
   color: #FFFFFF;
   transition: background-color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
 }
 .btn-primary-orange:hover {
-  background-color: var(--gk-orange-hover);
-  box-shadow: 0 2px 8px rgba(248, 86, 6, 0.28);
+  background-color: var(--accent-hover);
+  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.3);
 }
 .btn-primary-orange:active {
   background-color: var(--gk-orange-active);
   transform: scale(0.98);
 }
 
-/* Category Navigation Animated Underline */
 .category-link-animated {
   position: relative;
   transition: color 180ms ease;
@@ -146,7 +267,6 @@ html {
   width: 100%;
 }
 
-/* Cart Bounce Micro-Animation */
 @keyframes cartBounce {
   0% { transform: scale(1); }
   35% { transform: scale(1.22); }
@@ -157,7 +277,6 @@ html {
   animation: cartBounce 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Shimmer Animation for Skeleton Loaders */
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
@@ -166,7 +285,7 @@ html {
 .animate-shimmer {
   position: relative;
   overflow: hidden;
-  background-color: #f1f5f9;
+  background-color: var(--surface-secondary);
 }
 
 .animate-shimmer::after {
@@ -177,13 +296,12 @@ html {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0.35) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: shimmer 1.8s infinite;
 }
 
-/* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -202,13 +320,6 @@ html {
   }
 }
 
-/* Shared responsive typography and content behavior. */
-@theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.5;
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.5;
-}
 @layer base {
   html { font-size: 100%; text-size-adjust: 100%; }
   body { line-height: 1.5; }
@@ -217,15 +328,35 @@ html {
   img { max-width: 100%; }
   button, a, input, select, textarea { touch-action: manipulation; }
 }
-.auth-input { display: block; width: 100%; margin-top: .375rem; padding: .75rem; border: 1px solid #94a3b8; border-radius: .5rem; font-size: 1rem; background: white; color: #263746; transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out; }
-.auth-input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.4); }
-.product-card-exclusive .product-image-container { aspect-ratio: 1; padding-top: 0; }
-.product-card-exclusive h3 { overflow-wrap: anywhere; }
+
+.auth-input {
+  display: block;
+  width: 100%;
+  margin-top: .375rem;
+  padding: .75rem;
+  border: 1px solid var(--input-border);
+  border-radius: .5rem;
+  font-size: 1rem;
+  background: var(--input-background);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+.auth-input:focus {
+  outline: none;
+  border-color: var(--accent-info);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.product-card-exclusive .product-image-container {
+  aspect-ratio: 1;
+  padding-top: 0;
+}
+.product-card-exclusive h3 {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 640px) {
   input, select, textarea { font-size: 1rem !important; }
 }
 
-/* Feature 18: Mobile touch target standard (>=44px) */
 .touch-target {
   min-height: 44px;
   min-width: 44px;

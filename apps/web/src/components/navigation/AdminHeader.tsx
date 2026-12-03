@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAdminAuthStore } from "@/store/adminAuthStore";
 import { useCommandPaletteStore } from "@/store/command-palette-store";
+import { ThemeSelector } from "@/components/theme/ThemeSelector";
 
 interface AdminHeaderProps {
   onOpenMobileMenu: () => void;
@@ -55,13 +56,13 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
   })();
 
   return (
-    <header className="sticky top-0 z-30 bg-[#EAF5FF]/95 backdrop-blur-md border-b border-[#D6EBFF] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 transition-all shadow-2xs">
+    <header className="sticky top-0 z-30 bg-surface-header/95 backdrop-blur-md border-b border-border-default px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 transition-all shadow-2xs">
       {/* Left: Mobile Toggle & Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-white/80 border border-transparent hover:border-[#D6EBFF] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2 focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          className="lg:hidden p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-elevated border border-transparent hover:border-border-default transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
           aria-label="Open navigation sidebar drawer"
         >
           <Menu size={22} />
@@ -70,42 +71,43 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
         <nav aria-label="Admin Breadcrumb" className="flex items-center gap-2 text-xs">
           <Link
             href="/admin"
-            className="flex items-center gap-1.5 text-slate-600 hover:text-[#0284c7] font-semibold transition-colors hidden sm:inline-flex"
+            className="flex items-center gap-1.5 text-text-secondary hover:text-text-info font-semibold transition-colors hidden sm:inline-flex whitespace-nowrap"
           >
-            <ShieldCheck size={14} className="text-[#0284c7]" />
+            <ShieldCheck size={14} className="text-text-info" />
             <span>Admin</span>
           </Link>
-          <ChevronRight size={13} className="text-slate-400 hidden sm:inline shrink-0" />
-          <span className="font-extrabold text-[#263746] truncate text-sm sm:text-xs">
+          <ChevronRight size={13} className="text-text-muted hidden sm:inline shrink-0" />
+          <span className="font-semibold text-text-primary truncate whitespace-nowrap text-sm sm:text-xs">
             {currentTitle}
           </span>
         </nav>
 
         {/* Live Operational Status Indicator */}
-        <div className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">
+        <div className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-success-soft border border-border-default text-text-success text-[11px] font-bold">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span>Store Live 🇳🇵</span>
+          <span className="whitespace-nowrap">Store Live 🇳🇵</span>
         </div>
       </div>
 
       {/* Center/Right: Command Palette Trigger Button & Storefront Switcher */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <ThemeSelector />
         <button
           type="button"
           onClick={openCommandPalette}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#D6EBFF] hover:border-sky-300 text-slate-600 hover:text-slate-900 transition-all text-xs font-medium shadow-2xs min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-primary hover:bg-surface-elevated border border-border-default hover:border-accent-info text-text-secondary hover:text-text-primary transition-all text-xs font-medium shadow-2xs min-h-[44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
           title="Open Global Command Palette (Cmd+K / Ctrl+K)"
           aria-label="Search actions, orders, products, and shortcuts"
         >
-          <Search size={15} className="text-[#0284c7]" />
-          <span className="hidden md:inline text-slate-600">
+          <Search size={15} className="text-text-info" />
+          <span className="hidden md:inline text-text-secondary whitespace-nowrap">
             Search commands, catalog, orders...
           </span>
-          <span className="md:hidden text-slate-600">Search...</span>
-          <kbd className="inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded-md shadow-2xs">
+          <span className="md:hidden text-text-secondary">Search...</span>
+          <kbd className="inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-bold text-text-primary bg-surface-secondary border border-border-default rounded-md shadow-2xs">
             {isMac ? "⌘" : "Ctrl"}K
           </kbd>
         </button>
@@ -113,23 +115,23 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
         {/* Storefront Link Button */}
         <Link
           href="/"
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#125B96] bg-white/80 hover:bg-white rounded-xl border border-[#D6EBFF] hover:border-sky-300 transition-all shadow-2xs min-h-[44px] focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-text-info bg-surface-primary hover:bg-surface-elevated rounded-xl border border-border-default hover:border-accent-info transition-all shadow-2xs min-h-[44px] focus-visible:outline-2 focus-visible:outline-focus-ring"
           title="Switch to Customer Storefront"
         >
-          <ExternalLink size={14} className="text-[#0284c7]" />
-          <span>Storefront</span>
+          <ExternalLink size={14} className="text-text-info" />
+          <span className="whitespace-nowrap">Storefront</span>
         </Link>
 
         {/* Admin User Profile Capsule */}
-        <div className="flex items-center gap-2 pl-2 border-l border-[#D6EBFF]">
-          <div className="w-8 h-8 rounded-full bg-[#125B96] text-white flex items-center justify-center font-black text-xs shadow-2xs ring-2 ring-white">
+        <div className="flex items-center gap-2 pl-2 border-l border-border-default">
+          <div className="w-8 h-8 rounded-full bg-surface-info-soft text-text-info border border-border-default flex items-center justify-center font-semibold text-xs shadow-2xs">
             {user?.name ? user.name.slice(0, 1).toUpperCase() : "A"}
           </div>
           <div className="hidden xl:flex flex-col text-left">
-            <span className="text-xs font-black text-[#263746] leading-tight truncate max-w-[120px]">
+            <span className="text-xs font-semibold text-text-primary leading-tight truncate max-w-[120px]">
               {user?.name || "Store Owner"}
             </span>
-            <span className="text-[10px] text-[#0284c7] font-extrabold tracking-wide uppercase">
+            <span className="text-[10px] text-text-info font-medium tracking-wide uppercase">
               {user?.role || "Admin"}
             </span>
           </div>
@@ -137,7 +139,7 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
           <button
             type="button"
             onClick={() => logout().catch(() => { })}
-            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-rose-500"
+            className="p-2 text-text-muted hover:text-text-danger hover:bg-surface-danger-soft rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-focus-ring"
             title="Sign out of Admin Session"
             aria-label="Sign out"
           >

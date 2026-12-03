@@ -1,215 +1,347 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductImage } from "@/components/ProductImage";
 import { Product } from "@gorkhakart/shared";
-import { 
-  ShieldCheck, 
-  Truck, 
+import {
+  ShieldCheck,
+  Truck,
   Flame,
   Store,
-  Plus
+  Plus,
+  HeartHandshake,
+  Gift,
+  ArrowRight,
+  CreditCard,
+  Tag,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Online Shopping in Nepal | Gorkhacart Best Deals 🇳🇵",
-  description: "Shop authentic Nepali handicrafts, electronics, organic foods, and fashion. Best prices, official warranties, and Cash on Delivery across all 77 districts.",
+  title: "Online Shopping in Nepal | Gorkhacart Best Deals",
+  description:
+    "Shop authentic Made in Nepal products and everyday essentials with verified quality, fair prices, and delivery across all 77 districts.",
   alternates: {
     canonical: "/",
   },
 };
 
-async function getCatalogProducts(): Promise<Product[]> {
+async function getCatalogData(): Promise<{
+  products: Product[];
+  categories: Array<{ name: string; slug: string; count: number }>;
+}> {
   try {
     const { webCatalogStore } = await import("@/lib/catalog-store");
     const localItems = webCatalogStore.getProducts();
+    const localCats = webCatalogStore.getActiveCategories();
     if (localItems && localItems.length > 0) {
-      return localItems;
+      return { products: localItems, categories: localCats };
     }
-  } catch (e) {
+  } catch {
     // continue to network fallback
   }
 
   try {
     const port = process.env.PORT || "3000";
     const API_URL = process.env.NEXT_PUBLIC_API_URL || `http://localhost:${port}/api`;
-    const res = await fetch(`${API_URL}/catalog/products`, { 
-      cache: 'no-store',
-      next: { revalidate: 0 }
-    });
-    if (res.ok) {
-      const json = await res.json();
+    const [prodRes, catRes] = await Promise.all([
+      fetch(`${API_URL}/catalog/products`, {
+        cache: "no-store",
+        next: { revalidate: 0 },
+      }),
+      fetch(`${API_URL}/catalog/categories`, {
+        cache: "no-store",
+        next: { revalidate: 0 },
+      }),
+    ]);
+    if (prodRes.ok) {
+      const json = await prodRes.json();
+      const catJson = catRes.ok ? await catRes.json() : null;
       if (json?.data?.items && json.data.items.length > 0) {
-        return json.data.items;
+        return {
+          products: json.data.items,
+          categories: Array.isArray(catJson?.data) ? catJson.data : [],
+        };
       }
     }
-  } catch (err) {
+  } catch {
     // fallback
   }
 
-  return [];
+  return { products: [], categories: [] };
 }
 
 export default async function Home() {
-  const products = await getCatalogProducts();
-
-  const flashDeals = products.slice(0, 4);
-  const madeInNepalProducts = products.filter(
-    (p) => p.madeInNepal !== false
-  );
+  const { products, categories } = await getCatalogData();
+  const madeInNepalProducts = products.filter((p) => p.madeInNepal !== false);
 
   return (
-    <div className="flex flex-col gap-8 pb-16">
-      {/* ── 1. Hero Promo Banner Slider ──────────────────────────────────── */}
-      <section className="container mx-auto px-4 pt-4">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Main Hero Banner */}
-          <div className="lg:col-span-3 rounded-3xl overflow-hidden bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#075985] text-white p-6 sm:p-10 relative flex flex-col justify-between min-h-[320px] shadow-md">
-            <div className="relative z-10 max-w-xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md text-white border border-white/20">
-                <span>🇳🇵</span>
-                <span>Online Shopping in Nepal</span>
-              </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                Shop Anywhere in Nepal, Delivered to Your Door
-              </h1>
-              <p className="text-white/90 text-sm sm:text-base leading-relaxed">
-                Explore products from across Nepal, with clear pricing and convenient local delivery.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/catalog"
-                  className="px-6 py-3.5 rounded-xl bg-white text-sky-700 font-extrabold text-sm hover:bg-sky-50 transition-all hover:scale-105 shadow-md flex items-center gap-2"
-                >
-                  <Plus size={18} />
-                  <span>Browse Products</span>
-                </Link>
-                <Link
-                  href="/login"
-                  className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-sm transition-all flex items-center gap-2"
-                >
-                  <Store size={16} />
-                  <span>Customer Sign In</span>
-                </Link>
-              </div>
-            </div>
+    <div className="relative min-h-screen isolate overflow-x-clip flex flex-col gap-8 pb-16">
+      {/* ── Single High-Resolution Non-Repeating Light Storefront Page Background ── */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none select-none overflow-hidden bg-surface-page"
+      >
+        <Image
+          src="/images/storefront-backdrop.jpg"
+          alt=""
+          fill
+          unoptimized
+          priority
+          sizes="100vw"
+          className="object-cover object-center opacity-55 dark:opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-surface-page/35 via-surface-page/40 to-surface-page/70 dark:from-surface-page/65 dark:via-surface-page/75 dark:to-surface-page/90" />
+      </div>
 
-            {/* Bottom Delivery Highlight Tag */}
-            <div className="relative z-10 pt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-white/80">
-              <span className="flex items-center gap-1.5">
-                <Truck size={14} /> Delivery Rates Calculated by Zone at Checkout
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck size={14} /> 100% Genuine & All Taxes Included
-              </span>
+      {/* ── 1. Blended Light Hero Card Matching Storefront Backdrop ── */}
+      <section className="container mx-auto px-4 pt-5">
+        <div className="rounded-2xl overflow-hidden bg-gradient-to-r from-surface-page/85 via-surface-info-soft/65 to-surface-accent-soft/30 dark:from-surface-info-soft/90 dark:via-surface-primary/90 dark:to-surface-accent-soft/85 text-text-primary p-7 sm:p-12 border border-border-default/80 shadow-2xs relative min-h-[300px] flex flex-col justify-between">
+          <div className="relative z-10 max-w-2xl space-y-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-surface-accent-soft/90 text-text-accent border border-border-default/80 shadow-2xs">
+              <span>🇳🇵</span>
+              <span>Online Shopping in Nepal</span>
             </div>
-
-            {/* Background Glow */}
-            <div className="absolute -right-10 -bottom-10 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-text-primary">
+              Authentic Nepali Products &amp; Everyday Deals
+            </h1>
+            <p className="text-text-secondary text-sm sm:text-base leading-relaxed max-w-xl">
+              Discover genuine Made in Nepal products and everyday essentials with clear pricing and nationwide delivery across 77 districts.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/catalog"
+                className="btn-primary-orange px-6 py-3 rounded-xl font-medium text-sm flex items-center gap-2 shadow-xs"
+              >
+                <span>Shop Now</span>
+                <ArrowRight size={16} />
+              </Link>
+              <Link
+                href="/catalog?tag=made-in-nepal"
+                className="px-6 py-3 rounded-xl bg-surface-primary/85 text-text-primary hover:bg-surface-secondary border border-border-default/80 font-medium text-sm transition-colors flex items-center gap-2"
+              >
+                <Store size={16} className="text-text-info" />
+                <span>Explore Made in Nepal</span>
+              </Link>
+            </div>
           </div>
 
-          {/* Right Side Category Promo Cards */}
-          <div className="hidden lg:flex flex-col gap-4">
-            <div className="flex-1 p-5 rounded-3xl bg-gradient-to-br from-sky-500 to-sky-700 text-white flex flex-col justify-between shadow-sm relative overflow-hidden">
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded">
-                  Made in Nepal
-                </span>
-                <h3 className="font-bold text-lg mt-2 leading-tight">
-                  Gifts & Souvenirs
-                </h3>
-                <p className="text-xs text-white/90 mt-1">Handicrafts, Statues & Gift Hampers</p>
-              </div>
-              <Link
-                href="/catalog"
-                className="relative z-10 text-xs font-extrabold underline decoration-white/60 hover:decoration-white flex items-center gap-1 pt-4"
-              >
-                Explore Gift Items →
-              </Link>
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-white/15 rounded-full blur-lg" />
-            </div>
+          <div className="relative z-10 pt-6 flex flex-wrap items-center gap-4 text-xs font-medium text-text-primary/90">
+            <span className="flex items-center gap-1.5">
+              <Truck size={14} className="text-text-info" /> Delivery Rates Calculated by Zone at Checkout
+            </span>
+            <span>•</span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck size={14} className="text-text-success" /> 100% Genuine &amp; All Taxes Included
+            </span>
+          </div>
+        </div>
+      </section>
 
-            <div className="flex-1 p-5 rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex flex-col justify-between shadow-sm relative overflow-hidden">
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded">
-                  Agro & Organic
-                </span>
-                <h3 className="font-bold text-lg mt-2 leading-tight">
-                  Organic Nepal Foods
-                </h3>
-                <p className="text-xs text-white/90 mt-1">Fresh Organic Honey, Tea & Ghee</p>
-              </div>
-              <Link
-                href="/catalog"
-                className="relative z-10 text-xs font-extrabold underline decoration-white/60 hover:decoration-white flex items-center gap-1 pt-4"
-              >
-                Browse Organic Produce →
-              </Link>
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-white/15 rounded-full blur-lg" />
+      {/* ── 2. 4-Item Trust & Value Proposition Bar ──────────────────────────── */}
+      <section className="container mx-auto px-4">
+        <div className="bg-surface-primary/85 dark:bg-surface-primary/90 rounded-2xl border border-border-default/80 px-6 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 shadow-2xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-surface-info-soft text-text-info border border-border-default flex items-center justify-center shrink-0">
+              <Truck size={20} />
+            </div>
+            <div>
+              <h2 className="text-xs sm:text-sm font-semibold text-text-primary">
+                Nationwide Delivery
+              </h2>
+              <p className="text-xs text-text-secondary">Across 77 districts in Nepal</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-surface-success-soft text-text-success border border-border-default flex items-center justify-center shrink-0">
+              <ShieldCheck size={20} />
+            </div>
+            <div>
+              <h2 className="text-xs sm:text-sm font-semibold text-text-primary">
+                Authentic &amp; Verified
+              </h2>
+              <p className="text-xs text-text-secondary">Genuine quality inspection</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-surface-accent-soft text-text-accent border border-border-default flex items-center justify-center shrink-0">
+              <HeartHandshake size={20} />
+            </div>
+            <div>
+              <h2 className="text-xs sm:text-sm font-semibold text-text-primary">
+                Support Local Artisans
+              </h2>
+              <p className="text-xs text-text-secondary">Empowering Nepali craft</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-surface-warning-soft text-text-warning border border-border-default flex items-center justify-center shrink-0">
+              <CreditCard size={20} />
+            </div>
+            <div>
+              <h2 className="text-xs sm:text-sm font-semibold text-text-primary">
+                Secure Payment Options
+              </h2>
+              <p className="text-xs text-text-secondary">Cash on Delivery &amp; digital</p>
             </div>
           </div>
         </div>
       </section>
 
+      {/* ── 3. Dynamic Categories Grid (Rendered Only When Products Decide Categories) ─ */}
+      {categories.length > 0 && (
+        <section className="container mx-auto px-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-semibold text-text-primary tracking-tight">
+              Shop by Category
+            </h2>
+            <Link
+              href="/catalog"
+              className="text-xs font-medium text-text-accent hover:underline inline-flex items-center gap-1"
+            >
+              <span>View All</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
 
-      {/* ── 3. Products Section or Clean Marketplace State ────────────────── */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {categories.map((cat) => {
+              const sampleProduct = products.find(
+                (p) => p.category?.trim().toLowerCase() === cat.name.trim().toLowerCase()
+              );
+              const sampleImage =
+                sampleProduct?.productImages?.[0]?.url || sampleProduct?.images?.[0] || null;
+              return (
+                <Link
+                  key={cat.slug}
+                  href={`/catalog?category=${encodeURIComponent(cat.slug)}`}
+                  className="group bg-surface-primary rounded-xl border border-border-default overflow-hidden hover:border-accent-info transition-all shadow-2xs"
+                >
+                  <div className="relative aspect-square bg-surface-secondary overflow-hidden border-b border-border-subtle flex items-center justify-center">
+                    {sampleImage ? (
+                      <ProductImage
+                        src={sampleImage}
+                        alt={cat.name}
+                        fill
+                        quality={95}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 220px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <Tag size={28} className="text-text-info" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="p-3 text-center bg-surface-primary">
+                    <span className="text-xs font-medium text-text-primary group-hover:text-text-accent transition-colors block truncate">
+                      {cat.name}
+                    </span>
+                    <span className="text-[11px] text-text-muted">{cat.count} items</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── 4. Storefront Highlights & Deals Banner ──────────────────────────── */}
+      <section className="container mx-auto px-4">
+        <div className="rounded-2xl border border-border-default/80 bg-surface-primary/85 dark:bg-surface-primary/90 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-2xs">
+          <div className="md:col-span-7 space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider px-2.5 py-1 rounded-full bg-surface-accent-soft text-text-accent border border-border-default">
+              <Gift size={13} /> Koseli &amp; Curated Picks
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-text-primary tracking-tight">
+              Quality Nepali Creations Delivered Nationwide
+            </h2>
+            <p className="text-xs sm:text-sm text-text-secondary max-w-xl leading-relaxed">
+              Browse newly listed products across Nepal with verified quality inspection, clear pricing, and safe doorstep delivery.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/catalog"
+                className="btn-primary-orange px-5 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs"
+              >
+                <span>Explore Catalog</span>
+                <ArrowRight size={14} />
+              </Link>
+              <Link
+                href="/deals"
+                className="px-5 py-2.5 rounded-xl bg-surface-secondary hover:bg-surface-info-soft text-text-primary border border-border-default text-xs font-medium transition-colors"
+              >
+                View Flash Deals
+              </Link>
+            </div>
+          </div>
+
+          <div className="md:col-span-5 grid grid-cols-2 gap-3">
+            <div className="p-4 rounded-xl bg-surface-info-soft border border-border-default space-y-1">
+              <span className="text-xs font-semibold text-text-info block">Verified Merchants</span>
+              <span className="text-[11px] text-text-secondary block">Direct quality-checked listings</span>
+            </div>
+            <div className="p-4 rounded-xl bg-surface-success-soft border border-border-default space-y-1">
+              <span className="text-xs font-semibold text-text-success block">77 Districts</span>
+              <span className="text-[11px] text-text-secondary block">Transparent zone-based shipping</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5. Live Storefront Products (Real Data Only, Tokenized Surfaces) ── */}
       {products.length === 0 ? (
-        /* Clean Zero-Items State Banner */
         <section className="container mx-auto px-4">
-          <div className="bg-white rounded-3xl p-8 sm:p-14 border-2 border-sky-200/80 text-center space-y-6 shadow-xs relative overflow-hidden">
-            <div className="w-20 h-20 rounded-3xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto shadow-sm">
-              <Store size={40} />
+          <div className="bg-surface-primary/85 dark:bg-surface-primary/90 rounded-2xl p-8 sm:p-14 border border-border-default/80 text-center space-y-5 shadow-2xs">
+            <div className="w-16 h-16 rounded-2xl bg-surface-info-soft text-text-info border border-border-default flex items-center justify-center mx-auto">
+              <Store size={32} />
             </div>
 
             <div className="max-w-lg mx-auto space-y-2">
-              <span className="inline-block text-xs font-bold px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full border border-emerald-200">
-                New products coming soon
+              <span className="inline-block text-xs font-medium px-3 py-1 bg-surface-success-soft text-text-success rounded-full border border-border-default">
+                Marketplace Ready
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-text-primary tracking-tight">
                 No Items Listed Yet on Gorkhacart
               </h2>
-              <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
-                Products will appear here as our catalogue grows. Browse, shop, and enjoy the best of Nepal — from handcrafted gifts to everyday essentials!
+              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                Products listed by store administrators will appear here automatically along with their assigned categories, live stock, and pricing.
               </p>
             </div>
 
-            {/* Quick Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href="/catalog"
-                className="px-6 py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm rounded-2xl shadow-md transition-all flex items-center gap-2 hover:scale-105"
+                className="btn-primary-orange px-6 py-3 font-medium text-sm rounded-xl shadow-2xs flex items-center gap-2"
               >
                 <Plus size={18} />
-                <span>Browse the Catalogue</span>
+                <span>Browse Catalog</span>
               </Link>
               <Link
                 href="/login"
-                className="px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm rounded-2xl transition-all flex items-center gap-2"
+                className="px-6 py-3 bg-surface-secondary hover:bg-surface-info-soft border border-border-default text-text-primary font-medium text-sm rounded-xl transition-colors flex items-center gap-2"
               >
                 <Store size={18} />
-                <span>Sign In to Your Account</span>
+                <span>Sign In to Account</span>
               </Link>
             </div>
-
           </div>
         </section>
       ) : (
-        /* Live Products Display */
         <>
-          {/* Flash Sale Section */}
           <section className="container mx-auto px-4">
-            <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-2xs space-y-5">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 text-sky-700 font-extrabold text-xl">
-                    <Flame size={24} className="fill-sky-500 text-sky-500" />
-                    <span>Active Marketplace Items</span>
-                  </div>
+            <div className="bg-surface-primary/85 dark:bg-surface-primary/90 rounded-2xl p-6 border border-border-default/80 shadow-2xs space-y-5">
+              <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
+                <div className="flex items-center gap-2 text-text-primary font-semibold text-xl">
+                  <Flame size={22} className="text-text-accent" />
+                  <span>Active Marketplace Items</span>
                 </div>
                 <Link
                   href="/catalog"
-                  className="text-xs font-bold text-sky-600 hover:text-sky-800 hover:underline flex items-center gap-1"
+                  className="text-xs font-medium text-text-info hover:underline flex items-center gap-1"
                 >
                   <Plus size={14} /> Browse All Products
                 </Link>
@@ -223,22 +355,21 @@ export default async function Home() {
             </div>
           </section>
 
-          {/* Made in Nepal Products */}
           {madeInNepalProducts.length > 0 && (
             <section className="container mx-auto px-4">
-              <div className="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 rounded-3xl p-6 border border-emerald-200/60 shadow-2xs space-y-5">
-                <div className="flex items-center justify-between">
+              <div className="bg-surface-primary/85 dark:bg-surface-primary/90 rounded-2xl p-6 border border-border-default/80 shadow-2xs space-y-5">
+                <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full mb-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-text-success bg-surface-success-soft border border-border-default px-2.5 py-0.5 rounded-full mb-1">
                       <span>🇳🇵</span> Certified Made in Nepal
                     </span>
-                    <h2 className="text-xl font-extrabold text-gray-900">
+                    <h2 className="text-xl font-semibold text-text-primary">
                       Proudly Made in Nepal Products
                     </h2>
                   </div>
                   <Link
                     href="/catalog?tag=made-in-nepal"
-                    className="text-xs font-bold text-emerald-700 hover:text-emerald-900"
+                    className="text-xs font-medium text-text-accent hover:underline"
                   >
                     View All →
                   </Link>

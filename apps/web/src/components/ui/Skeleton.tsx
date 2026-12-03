@@ -34,7 +34,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={`animate-shimmer bg-neutral-200/80 ${variantStyles[variant]} ${className}`}
+      className={`animate-shimmer bg-surface-secondary ${variantStyles[variant]} ${className}`}
       style={inlineStyles}
       {...props}
     />
@@ -59,9 +59,9 @@ export function TableSkeleton({
     <div
       role="status"
       aria-label="Loading table data"
-      className={`w-full overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xs ${className}`}
+      className={`w-full overflow-hidden rounded-xl border border-border-default bg-surface-primary shadow-xs ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50/75 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border-default bg-surface-secondary px-4 py-3">
         <Skeleton variant="text" width={140} height={18} />
         <div className="flex gap-2">
           <Skeleton variant="rectangle" width={80} height={32} className="rounded-lg" />
@@ -71,7 +71,7 @@ export function TableSkeleton({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-neutral-200 bg-neutral-50/50">
+            <tr className="border-b border-border-default bg-surface-secondary">
               {Array.from({ length: columns }).map((_, cIdx) => (
                 <th key={cIdx} className="px-4 py-3">
                   <Skeleton
@@ -83,9 +83,9 @@ export function TableSkeleton({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody className="divide-y divide-border-subtle">
             {Array.from({ length: rows }).map((_, rIdx) => (
-              <tr key={rIdx} className={rIdx % 2 === 1 ? "bg-neutral-50/30" : ""}>
+              <tr key={rIdx} className={rIdx % 2 === 1 ? "bg-surface-secondary" : ""}>
                 {Array.from({ length: columns }).map((_, cIdx) => (
                   <td key={cIdx} className="px-4 py-3.5">
                     <Skeleton
@@ -100,7 +100,7 @@ export function TableSkeleton({
           </tbody>
         </table>
       </div>
-      <div className="flex items-center justify-between border-t border-neutral-200 px-4 py-3">
+      <div className="flex items-center justify-between border-t border-border-default px-4 py-3">
         <Skeleton variant="text" width={120} height={14} />
         <div className="flex gap-1.5">
           <Skeleton variant="rectangle" width={32} height={32} className="rounded-md" />
@@ -144,10 +144,10 @@ export function CardSkeleton({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xs"
+          className="flex flex-col overflow-hidden rounded-xl border border-border-default bg-surface-primary shadow-xs"
         >
           {/* 1:1 Aspect ratio image container */}
-          <div className="relative aspect-square w-full bg-neutral-100">
+          <div className="relative aspect-square w-full bg-surface-secondary">
             <Skeleton variant="rectangle" className="h-full w-full rounded-none" />
           </div>
 
@@ -195,7 +195,7 @@ export function DashboardSkeleton({ className = "" }: DashboardSkeletonProps): R
         {Array.from({ length: 4 }).map((_, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-xs"
+            className="flex items-center justify-between rounded-xl border border-border-default bg-surface-primary p-5 shadow-xs"
           >
             <div className="space-y-2 flex-1">
               <Skeleton variant="text" width={90} height={14} />
@@ -208,8 +208,8 @@ export function DashboardSkeleton({ className = "" }: DashboardSkeletonProps): R
       </div>
 
       {/* Main Chart Area */}
-      <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-xs">
-        <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
+      <div className="rounded-xl border border-border-default bg-surface-primary p-5 shadow-xs">
+        <div className="flex items-center justify-between border-b border-border-subtle pb-4">
           <div className="space-y-1.5">
             <Skeleton variant="text" width={160} height={20} />
             <Skeleton variant="text" width={220} height={14} />
@@ -245,8 +245,8 @@ export function ProfileSkeleton({ className = "" }: ProfileSkeletonProps): React
       className={`space-y-6 max-w-4xl mx-auto ${className}`}
     >
       {/* Header Banner & Avatar */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs">
-        <div className="h-28 w-full bg-neutral-100">
+      <div className="overflow-hidden rounded-2xl border border-border-default bg-surface-primary shadow-xs">
+        <div className="h-28 w-full bg-surface-secondary">
           <Skeleton variant="rectangle" className="h-full w-full rounded-none" />
         </div>
         <div className="px-6 pb-6 pt-0 relative flex flex-col sm:flex-row items-center sm:items-end gap-4 -mt-12">
@@ -254,7 +254,7 @@ export function ProfileSkeleton({ className = "" }: ProfileSkeletonProps): React
             variant="circle"
             width={88}
             height={88}
-            className="border-4 border-white shadow-md"
+            className="border-4 border-surface-primary shadow-md"
           />
           <div className="space-y-2 flex-1 text-center sm:text-left">
             <Skeleton variant="text" width={180} height={24} className="mx-auto sm:mx-0" />
@@ -267,7 +267,7 @@ export function ProfileSkeleton({ className = "" }: ProfileSkeletonProps): React
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-neutral-200 pb-2">
+      <div className="flex gap-2 border-b border-border-default pb-2">
         <Skeleton variant="rectangle" width={100} height={36} className="rounded-lg" />
         <Skeleton variant="rectangle" width={120} height={36} className="rounded-lg" />
         <Skeleton variant="rectangle" width={90} height={36} className="rounded-lg" />
@@ -278,7 +278,7 @@ export function ProfileSkeleton({ className = "" }: ProfileSkeletonProps): React
         {Array.from({ length: 3 }).map((_, idx) => (
           <div
             key={idx}
-            className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 shadow-xs"
+            className="flex items-center justify-between rounded-xl border border-border-default bg-surface-primary p-4 shadow-xs"
           >
             <div className="flex items-center gap-3 flex-1">
               <Skeleton variant="circle" width={40} height={40} />
@@ -311,9 +311,9 @@ export function FormSkeleton({
     <div
       role="status"
       aria-label="Loading form"
-      className={`rounded-xl border border-neutral-200 bg-white p-6 shadow-xs space-y-5 ${className}`}
+      className={`rounded-xl border border-border-default bg-surface-primary p-6 shadow-xs space-y-5 ${className}`}
     >
-      <div className="space-y-1.5 border-b border-neutral-100 pb-3">
+      <div className="space-y-1.5 border-b border-border-subtle pb-3">
         <Skeleton variant="text" width={160} height={20} />
         <Skeleton variant="text" width={260} height={14} />
       </div>
@@ -328,7 +328,7 @@ export function FormSkeleton({
         ))}
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-100">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-subtle">
         <Skeleton variant="rectangle" width={80} height={38} className="rounded-lg" />
         <Skeleton variant="rectangle" width={120} height={38} className="rounded-lg" />
       </div>
@@ -352,7 +352,7 @@ export function ListSkeleton({
     <div
       role="status"
       aria-label="Loading list"
-      className={`divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white shadow-xs ${className}`}
+      className={`divide-y divide-border-subtle rounded-xl border border-border-default bg-surface-primary shadow-xs ${className}`}
     >
       {Array.from({ length: count }).map((_, idx) => (
         <div key={idx} className="flex items-center justify-between p-4">

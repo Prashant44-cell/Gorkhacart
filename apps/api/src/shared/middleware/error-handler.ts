@@ -67,6 +67,28 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
+  const rawCode = (err as Error & { code?: string }).code;
+  const rawMessage = String(err?.message || "");
+  if (rawMessage.includes("CORS policy violation")) {
+    res.status(403).json({
+      status: 403,
+      code: "CORS_FORBIDDEN",
+      message: "This origin is not permitted to access the API.",
+    } satisfies ApiError);
+    return;
+  }
+  const databaseUnavailable = ["P1001", "P1002", "P1008", "P1017"].includes(rawCode || "") ||
+    rawMessage.includes("Can't reach database server") || rawMessage.includes("ECONNREFUSED");
+
+  if (databaseUnavailable) {
+    res.status(503).json({
+      status: 503,
+      code: "DATABASE_UNAVAILABLE",
+      message: "The service is temporarily unable to reach its database. Please try again shortly.",
+    } satisfies ApiError);
+    return;
+  }
+
   // Zod validation errors
   if (err instanceof ZodError) {
     res.status(400).json({
@@ -83,11 +105,14 @@ export function errorHandler(
 
   // Application errors (intentional)
   if (err instanceof AppError) {
+    const publicMessage = process.env.NODE_ENV === "production" && err.statusCode >= 500
+      ? "An unexpected error occurred"
+      : err.message;
     res.status(err.statusCode).json({
       status: err.statusCode,
       code: err.code,
-      message: err.message,
-      details: err.details,
+      message: publicMessage,
+      ...(process.env.NODE_ENV !== "production" && err.details !== undefined ? { details: err.details } : {}),
     } satisfies ApiError);
     return;
   }

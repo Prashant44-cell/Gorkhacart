@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { TopUtilityBar } from "./TopUtilityBar";
 import { MainHeader } from "./MainHeader";
 import { CategoryNavBar } from "./CategoryNavBar";
 import { MobileNavigationDrawer } from "./MobileNavigationDrawer";
@@ -18,10 +17,12 @@ export function StorefrontNavigation() {
 
   return (
     <>
-      <TopUtilityBar />
-      <MainHeader onMobileMenuToggle={() => setIsMobileMenuOpen(true)} />
-      <CategoryNavBar />
-      
+      {/* Fixed/Sticky Unified Storefront Navbar (MainHeader + CategoryNavBar) */}
+      <div className="sticky top-0 z-40 w-full bg-surface-header shadow-xs">
+        <MainHeader onMobileMenuToggle={() => setIsMobileMenuOpen(true)} />
+        <CategoryNavBar />
+      </div>
+
       <MobileNavigationDrawer
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}

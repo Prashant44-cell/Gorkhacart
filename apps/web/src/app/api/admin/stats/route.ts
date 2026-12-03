@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   );
 
   const totalSalesCents = deliveredOrders.reduce(
-    (sum, o) => sum + (Number(o.totalCents) || Math.round(Number(o.totalNpr || o.totalAmount || 0) * 100)),
+    (sum, o) => sum + (Number(o.totalCents) || Math.round(Number(o.totalNpr || (o as { totalAmount?: number }).totalAmount || 0) * 100)),
     0
   );
 

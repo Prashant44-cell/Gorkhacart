@@ -56,7 +56,7 @@ const deliveryCategories = [
 ];
 
 const inputClass =
-  "mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs font-semibold text-[#263746] placeholder:text-slate-400 focus:bg-white focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] focus:outline-none transition-all";
+  "mt-1.5 block w-full rounded-xl border border-input-border bg-input-background px-3.5 py-2.5 text-xs font-semibold text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 focus:outline-none transition-all";
 
 export default function DeliveryPartnersPage() {
   const [records, setRecords] = useState<Partner[]>([]);
@@ -149,21 +149,21 @@ export default function DeliveryPartnersPage() {
   return (
     <div className="container mx-auto px-4 py-6 max-w-6xl space-y-6">
       {/* Top Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
+      <div className="bg-surface-primary rounded-3xl p-6 sm:p-7 border border-border-default shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
         <div className="flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-[#EAF5FF] text-[#0284c7] flex items-center justify-center font-bold text-xl border border-[#D6EBFF] shrink-0 shadow-2xs">
-            <Truck size={26} />
+          <div className="w-13 h-13 rounded-2xl bg-surface-info-soft text-text-info flex items-center justify-center font-bold text-xl border border-border-default shrink-0 shadow-2xs">
+            <Truck size={26} aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#0284c7] bg-[#EAF5FF] px-2.5 py-0.5 rounded-full border border-[#D6EBFF]">
+              <span className="text-[11px] font-black uppercase tracking-wider text-text-info bg-surface-info-soft px-2.5 py-0.5 rounded-full border border-border-default">
                 Multi-Province Logistics
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#263746] tracking-tight mt-1">
+            <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight mt-1">
               Delivery Partners &amp; Couriers Directory
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Maintain partner profiles, service areas, vehicle compliance, and delivery rates across Nepal.
             </p>
           </div>
@@ -171,24 +171,24 @@ export default function DeliveryPartnersPage() {
 
         <Link
           href="/admin"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors min-h-[44px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-surface-secondary hover:bg-surface-elevated border border-border-default text-text-primary font-bold text-xs rounded-xl transition-colors min-h-[44px]"
         >
-          <ArrowLeft size={15} />
+          <ArrowLeft size={15} aria-hidden="true" />
           <span>Admin Dashboard</span>
         </Link>
       </div>
 
       {/* Action Messages */}
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div role="alert" className="p-4 rounded-2xl bg-surface-danger-soft border border-border-default text-text-danger flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-2.5">
-            <AlertCircle size={18} className="text-rose-600 shrink-0" />
+            <AlertCircle size={18} className="text-text-danger shrink-0" aria-hidden="true" />
             <span className="text-xs font-bold">{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setError("")}
-            className="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1"
+            className="text-text-danger hover:underline text-xs font-bold px-2 py-1"
           >
             Dismiss
           </button>
@@ -196,15 +196,15 @@ export default function DeliveryPartnersPage() {
       )}
 
       {message && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div role="status" className="p-4 rounded-2xl bg-surface-success-soft border border-border-default text-text-success flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+            <CheckCircle2 size={18} className="text-text-success shrink-0" aria-hidden="true" />
             <span className="text-xs font-bold">{message}</span>
           </div>
           <button
             type="button"
             onClick={() => setMessage("")}
-            className="text-emerald-700 hover:text-emerald-900 text-xs font-bold px-2 py-1"
+            className="text-text-success hover:underline text-xs font-bold px-2 py-1"
           >
             Dismiss
           </button>
@@ -216,19 +216,19 @@ export default function DeliveryPartnersPage() {
         key={editing?.id || "new"}
         id="delivery-partner-form"
         onSubmit={submit}
-        className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-6"
+        className="rounded-3xl border border-border-default bg-surface-primary p-6 sm:p-8 shadow-2xs space-y-6"
       >
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
           <div>
-            <h2 className="text-base font-black text-[#263746]">
+            <h2 className="text-base font-black text-text-primary">
               {editing ? `Edit Delivery Partner: ${editing.name}` : "Add New Delivery Partner"}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Fields marked * are required. Keep sensitive references internal only.
             </p>
           </div>
           {editing && (
-            <span className="text-xs font-bold bg-[#EAF5FF] text-[#0284c7] px-3 py-1 rounded-full border border-[#D6EBFF]">
+            <span className="text-xs font-bold bg-surface-info-soft text-text-info px-3 py-1 rounded-full border border-border-default">
               Editing Mode
             </span>
           )}
@@ -236,13 +236,13 @@ export default function DeliveryPartnersPage() {
 
         {/* Section 1: Partner & Contact */}
         <fieldset className="space-y-4">
-          <legend className="text-xs font-extrabold text-[#125B96] uppercase tracking-wider flex items-center gap-2">
-            <User size={15} />
+          <legend className="text-xs font-extrabold text-text-info uppercase tracking-wider flex items-center gap-2">
+            <User size={15} aria-hidden="true" />
             <span>1. Partner &amp; Contact Details</span>
           </legend>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Partner Type *
               <select name="type" required defaultValue={editing?.type || "individual"} className={inputClass}>
                 <option value="individual">Individual Courier</option>
@@ -250,7 +250,7 @@ export default function DeliveryPartnersPage() {
               </select>
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Partner or Business Name *
               <input
                 name="name"
@@ -262,7 +262,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Primary Contact Person *
               <input
                 name="contactName"
@@ -274,7 +274,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Phone Number *
               <input
                 name="phone"
@@ -287,7 +287,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Email Address
               <input
                 name="email"
@@ -299,7 +299,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Emergency Phone
               <input
                 name="emergencyPhone"
@@ -311,7 +311,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+            <label className="text-xs font-bold text-text-secondary sm:col-span-2">
               Office or Dispatch Address *
               <input
                 name="address"
@@ -326,13 +326,13 @@ export default function DeliveryPartnersPage() {
         </fieldset>
 
         {/* Section 2: Coverage & Delivery Services */}
-        <fieldset className="space-y-4 pt-4 border-t border-slate-100">
-          <legend className="text-xs font-extrabold text-[#125B96] uppercase tracking-wider flex items-center gap-2">
-            <MapPin size={15} />
+        <fieldset className="space-y-4 pt-4 border-t border-border-subtle">
+          <legend className="text-xs font-extrabold text-text-info uppercase tracking-wider flex items-center gap-2">
+            <MapPin size={15} aria-hidden="true" />
             <span>2. Coverage &amp; Delivery Services</span>
           </legend>
 
-          <label className="block text-xs font-bold text-slate-700">
+          <label className="block text-xs font-bold text-text-secondary">
             Service Areas (Districts, Cities, or Routes) *
             <textarea
               name="serviceAreas"
@@ -346,7 +346,7 @@ export default function DeliveryPartnersPage() {
           </label>
 
           <div>
-            <span className="block text-xs font-bold text-slate-700 mb-2">
+            <span className="block text-xs font-bold text-text-secondary mb-2">
               Delivery Capabilities &amp; Categories *
             </span>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -357,8 +357,8 @@ export default function DeliveryPartnersPage() {
                     key={value}
                     className={`flex items-center gap-2.5 rounded-xl border p-3 text-xs font-semibold cursor-pointer transition-all ${
                       checked
-                        ? "bg-[#EAF5FF] border-[#0284c7] text-[#125B96]"
-                        : "bg-slate-50/60 border-slate-200 text-slate-700 hover:bg-slate-100"
+                        ? "bg-surface-info-soft border-accent-info text-text-info"
+                        : "bg-surface-secondary border-border-default text-text-primary hover:bg-surface-elevated"
                     }`}
                   >
                     <input
@@ -371,7 +371,7 @@ export default function DeliveryPartnersPage() {
                             : current.filter((item) => item !== value)
                         )
                       }
-                      className="w-4 h-4 text-[#0284c7] rounded focus:ring-[#0284c7] cursor-pointer"
+                      className="w-4 h-4 text-text-info rounded focus:ring-focus-ring cursor-pointer"
                     />
                     <span>{label}</span>
                   </label>
@@ -380,7 +380,7 @@ export default function DeliveryPartnersPage() {
             </div>
           </div>
 
-          <label className="block text-xs font-bold text-slate-700">
+          <label className="block text-xs font-bold text-text-secondary">
             Operating Hours &amp; Working Days
             <input
               name="availability"
@@ -393,14 +393,14 @@ export default function DeliveryPartnersPage() {
         </fieldset>
 
         {/* Section 3: Vehicle & Compliance References */}
-        <fieldset className="space-y-4 pt-4 border-t border-slate-100">
-          <legend className="text-xs font-extrabold text-[#125B96] uppercase tracking-wider flex items-center gap-2">
-            <Car size={15} />
+        <fieldset className="space-y-4 pt-4 border-t border-border-subtle">
+          <legend className="text-xs font-extrabold text-text-info uppercase tracking-wider flex items-center gap-2">
+            <Car size={15} aria-hidden="true" />
             <span>3. Vehicle &amp; Compliance References</span>
           </legend>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Primary Transport Type *
               <select
                 name="vehicleType"
@@ -416,7 +416,7 @@ export default function DeliveryPartnersPage() {
               </select>
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Vehicle Registration Reference
               <input
                 name="vehicleRegistration"
@@ -427,7 +427,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Driver License Reference
               <input
                 name="licenseReference"
@@ -438,7 +438,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Insurance Reference
               <input
                 name="insuranceReference"
@@ -449,7 +449,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Identity Verification Reference
               <input
                 name="identityReference"
@@ -460,7 +460,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               PAN / Tax Registration Reference
               <input
                 name="taxReference"
@@ -474,14 +474,14 @@ export default function DeliveryPartnersPage() {
         </fieldset>
 
         {/* Section 4: Payment & Operating Status */}
-        <fieldset className="space-y-4 pt-4 border-t border-slate-100">
-          <legend className="text-xs font-extrabold text-[#125B96] uppercase tracking-wider flex items-center gap-2">
-            <ShieldCheck size={15} />
+        <fieldset className="space-y-4 pt-4 border-t border-border-subtle">
+          <legend className="text-xs font-extrabold text-text-info uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck size={15} aria-hidden="true" />
             <span>4. Payment &amp; Operational Status</span>
           </legend>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Payout Method Reference
               <input
                 name="payoutReference"
@@ -492,7 +492,7 @@ export default function DeliveryPartnersPage() {
               />
             </label>
 
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-text-secondary">
               Partner Status *
               <select
                 name="status"
@@ -506,7 +506,7 @@ export default function DeliveryPartnersPage() {
               </select>
             </label>
 
-            <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+            <label className="text-xs font-bold text-text-secondary sm:col-span-2">
               Internal Administrative Notes
               <textarea
                 name="notes"
@@ -525,18 +525,18 @@ export default function DeliveryPartnersPage() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-[#F85606] hover:bg-[#e04e05] px-6 py-3 font-black text-xs text-white shadow-xs disabled:opacity-50 transition-all min-h-[44px] flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#F85606]"
+            className="btn-primary-orange rounded-xl px-6 py-3 font-black text-xs shadow-xs disabled:opacity-50 min-h-[44px] flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
           >
             {saving ? (
               <span>Saving Partner...</span>
             ) : editing ? (
               <>
-                <Edit2 size={15} />
+                <Edit2 size={15} aria-hidden="true" />
                 <span>Save Changes</span>
               </>
             ) : (
               <>
-                <Plus size={16} />
+                <Plus size={16} aria-hidden="true" />
                 <span>Add Delivery Partner</span>
               </>
             )}
@@ -549,9 +549,9 @@ export default function DeliveryPartnersPage() {
                 setEditing(null);
                 setSelectedCategories([]);
               }}
-              className="rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 px-5 py-3 text-xs font-bold text-slate-700 transition-colors min-h-[44px] flex items-center gap-1.5"
+              className="rounded-xl border border-border-default bg-surface-secondary hover:bg-surface-elevated px-5 py-3 text-xs font-bold text-text-primary transition-colors min-h-[44px] flex items-center gap-1.5"
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
               <span>Cancel Editing</span>
             </button>
           )}
@@ -559,75 +559,75 @@ export default function DeliveryPartnersPage() {
       </form>
 
       {/* Partner Directory List */}
-      <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+      <section className="rounded-3xl border border-border-default bg-surface-primary p-6 sm:p-8 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
           <div>
-            <h2 className="text-base font-black text-[#263746]">
+            <h2 className="text-base font-black text-text-primary">
               Partner Directory ({records.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-text-secondary">
               Registered couriers and logistics partners available for order fulfillment.
             </p>
           </div>
         </div>
 
         {loading ? (
-          <p className="text-xs text-slate-500 italic py-6 text-center">Loading delivery partners...</p>
+          <p className="text-xs text-text-secondary italic py-6 text-center">Loading delivery partners...</p>
         ) : records.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 space-y-2">
-            <Truck size={32} className="mx-auto text-slate-300 stroke-1" />
-            <p className="font-semibold text-slate-600">No delivery partners registered yet.</p>
-            <p className="text-xs text-slate-400">Use the form above to add your first courier or delivery company.</p>
+          <div className="py-12 text-center text-text-muted space-y-2">
+            <Truck size={32} className="mx-auto text-text-muted stroke-1" aria-hidden="true" />
+            <p className="font-semibold text-text-primary">No delivery partners registered yet.</p>
+            <p className="text-xs text-text-secondary">Use the form above to add your first courier or delivery company.</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {records.map((partner) => (
               <article
                 key={partner.id}
-                className="rounded-2xl border border-slate-200 hover:border-[#0284c7] transition-all p-5 bg-white shadow-2xs space-y-3"
+                className="rounded-2xl border border-border-default hover:border-accent-info transition-all p-5 bg-surface-primary shadow-2xs space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-sky-50 text-[#0284c7]">
-                      {partner.type === "company" ? <Building size={16} /> : <User size={16} />}
+                    <span className="p-2 rounded-xl bg-surface-info-soft text-text-info border border-border-default">
+                      {partner.type === "company" ? <Building size={16} aria-hidden="true" /> : <User size={16} aria-hidden="true" />}
                     </span>
                     <div>
-                      <h3 className="font-black text-sm text-[#263746]">{partner.name}</h3>
-                      <p className="text-[11px] text-slate-500 capitalize">{partner.type} courier</p>
+                      <h3 className="font-black text-sm text-text-primary">{partner.name}</h3>
+                      <p className="text-[11px] text-text-secondary capitalize">{partner.type} courier</p>
                     </div>
                   </div>
 
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide border border-border-default ${
                       partner.status === "active"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        ? "bg-surface-success-soft text-text-success"
                         : partner.status === "suspended"
-                        ? "bg-rose-50 text-rose-700 border border-rose-200"
-                        : "bg-amber-50 text-amber-700 border border-amber-200"
+                        ? "bg-surface-danger-soft text-text-danger"
+                        : "bg-surface-warning-soft text-text-warning"
                     }`}
                   >
                     {partner.status}
                   </span>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-slate-600 pt-1">
+                <div className="space-y-1.5 text-xs text-text-secondary pt-1">
                   <p className="flex items-center gap-2">
-                    <User size={13} className="text-slate-400 shrink-0" />
-                    <span>Contact: <strong className="text-slate-800">{partner.contactName}</strong></span>
+                    <User size={13} className="text-text-muted shrink-0" aria-hidden="true" />
+                    <span>Contact: <strong className="text-text-primary">{partner.contactName}</strong></span>
                   </p>
                   <p className="flex items-center gap-2">
-                    <Phone size={13} className="text-slate-400 shrink-0" />
-                    <a href={`tel:${partner.phone}`} className="text-[#0284c7] font-semibold hover:underline">
+                    <Phone size={13} className="text-text-muted shrink-0" aria-hidden="true" />
+                    <a href={`tel:${partner.phone}`} className="text-text-info font-semibold hover:underline">
                       {partner.phone}
                     </a>
                   </p>
                   <p className="flex items-center gap-2">
-                    <MapPin size={13} className="text-slate-400 shrink-0" />
+                    <MapPin size={13} className="text-text-muted shrink-0" aria-hidden="true" />
                     <span className="truncate">{partner.serviceAreas}</span>
                   </p>
                   {partner.availability && (
-                    <p className="flex items-center gap-2 text-[11px] text-slate-500">
-                      <Clock size={13} className="text-slate-400 shrink-0" />
+                    <p className="flex items-center gap-2 text-[11px] text-text-muted">
+                      <Clock size={13} className="text-text-muted shrink-0" aria-hidden="true" />
                       <span>{partner.availability}</span>
                     </p>
                   )}
@@ -637,23 +637,23 @@ export default function DeliveryPartnersPage() {
                   {partner.deliveryCategories?.map((cat) => (
                     <span
                       key={cat}
-                      className="text-[10px] font-semibold bg-[#EAF5FF] text-[#0284c7] px-2 py-0.5 rounded-md border border-[#D6EBFF]"
+                      className="text-[11px] font-semibold bg-surface-info-soft text-text-info px-2 py-0.5 rounded-md border border-border-default"
                     >
                       {cat}
                     </span>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-slate-400 uppercase">
+                <div className="pt-2 border-t border-border-subtle flex items-center justify-between">
+                  <span className="text-[11px] font-mono text-text-muted uppercase">
                     Transport: {partner.vehicleType}
                   </span>
                   <button
                     type="button"
                     onClick={() => startEdit(partner)}
-                    className="text-xs font-bold text-[#0284c7] hover:text-sky-800 flex items-center gap-1 hover:underline min-h-[32px]"
+                    className="text-xs font-bold text-text-info flex items-center gap-1 hover:underline min-h-[32px]"
                   >
-                    <Edit2 size={12} />
+                    <Edit2 size={12} aria-hidden="true" />
                     <span>Edit Partner</span>
                   </button>
                 </div>

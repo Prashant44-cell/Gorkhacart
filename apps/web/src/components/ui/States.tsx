@@ -47,16 +47,16 @@ export function EmptyState({
     <div
       role="status"
       aria-label={title}
-      className={`flex min-h-[260px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-neutral-50/60 p-8 text-center ${className}`}
+      className={`flex min-h-[260px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border-default bg-surface-secondary p-8 text-center ${className}`}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-neutral-500 shadow-xs border border-neutral-200">
-        {icon || <Inbox className="h-7 w-7 text-neutral-400" aria-hidden="true" />}
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-primary text-text-secondary shadow-xs border border-border-default">
+        {icon || <Inbox className="h-7 w-7 text-text-muted" aria-hidden="true" />}
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-neutral-900 sm:text-lg">
+      <h3 className="mt-4 text-base font-semibold text-text-primary sm:text-lg">
         {title}
       </h3>
-      <p className="mt-1.5 max-w-sm text-sm text-neutral-500">
+      <p className="mt-1.5 max-w-sm text-sm text-text-secondary">
         {description}
       </p>
 
@@ -66,7 +66,7 @@ export function EmptyState({
             primaryAction.href ? (
               <Link
                 href={primaryAction.href}
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-orange-700 active:bg-orange-800 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl btn-primary-orange px-4 py-2.5 text-sm font-medium shadow-xs transition-colors"
               >
                 {primaryAction.icon || <Plus className="h-4 w-4" aria-hidden="true" />}
                 {primaryAction.label}
@@ -75,7 +75,7 @@ export function EmptyState({
               <button
                 type="button"
                 onClick={primaryAction.onClick}
-                className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-orange-700 active:bg-orange-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl btn-primary-orange px-4 py-2.5 text-sm font-medium shadow-xs transition-colors cursor-pointer"
               >
                 {primaryAction.icon || <Plus className="h-4 w-4" aria-hidden="true" />}
                 {primaryAction.label}
@@ -87,7 +87,7 @@ export function EmptyState({
             secondaryAction.href ? (
               <Link
                 href={secondaryAction.href}
-                className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-2xs hover:bg-neutral-50 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-surface-primary px-4 py-2.5 text-sm font-medium text-text-primary shadow-2xs hover:bg-surface-elevated transition-colors"
               >
                 {secondaryAction.label}
               </Link>
@@ -95,7 +95,7 @@ export function EmptyState({
               <button
                 type="button"
                 onClick={secondaryAction.onClick}
-                className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-2xs hover:bg-neutral-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-surface-primary px-4 py-2.5 text-sm font-medium text-text-primary shadow-2xs hover:bg-surface-elevated transition-colors cursor-pointer"
               >
                 {secondaryAction.label}
               </button>
@@ -142,16 +142,16 @@ export function NoResultsState({
     <div
       role="status"
       aria-label={resolvedTitle}
-      className={`flex min-h-[260px] w-full flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-xs ${className}`}
+      className={`flex min-h-[260px] w-full flex-col items-center justify-center rounded-2xl border border-border-default bg-surface-primary p-8 text-center shadow-xs ${className}`}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-secondary text-text-muted">
         <SearchX className="h-7 w-7" aria-hidden="true" />
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-neutral-900 sm:text-lg">
+      <h3 className="mt-4 text-base font-semibold text-text-primary sm:text-lg">
         {resolvedTitle}
       </h3>
-      <p className="mt-1.5 max-w-sm text-sm text-neutral-500">
+      <p className="mt-1.5 max-w-sm text-sm text-text-secondary">
         {resolvedDescription}
       </p>
 
@@ -159,9 +159,9 @@ export function NoResultsState({
         <button
           type="button"
           onClick={onClearFilters}
-          className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 shadow-2xs hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-surface-primary px-4 py-2.5 text-sm font-medium text-text-primary shadow-2xs hover:bg-surface-secondary active:bg-surface-elevated transition-colors cursor-pointer"
         >
-          <RotateCcw className="h-4 w-4 text-neutral-500" aria-hidden="true" />
+          <RotateCcw className="h-4 w-4 text-text-secondary" aria-hidden="true" />
           {clearLabel}
         </button>
       </div>
@@ -206,21 +206,21 @@ export function LoadingState({
       role="status"
       aria-live="polite"
       style={{ minHeight: styleMinHeight }}
-      className={`flex w-full flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white p-8 text-center ${className}`}
+      className={`flex w-full flex-col items-center justify-center rounded-2xl border border-border-default bg-surface-primary p-8 text-center ${className}`}
     >
       {!timedOut ? (
         <>
           <div className="relative flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-orange-600" aria-hidden="true" />
+            <Loader2 className="h-8 w-8 animate-spin text-text-accent" aria-hidden="true" />
           </div>
-          <p className="mt-4 text-sm font-medium text-neutral-800">{message}</p>
+          <p className="mt-4 text-sm font-medium text-text-primary">{message}</p>
           {subMessage && (
-            <p className="mt-1 text-xs text-neutral-500">{subMessage}</p>
+            <p className="mt-1 text-xs text-text-secondary">{subMessage}</p>
           )}
         </>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm font-medium text-amber-700">
+          <p className="text-sm font-medium text-text-warning">
             This request is taking longer than usual.
           </p>
           {onRetry && (
@@ -230,7 +230,7 @@ export function LoadingState({
                 setTimedOut(false);
                 onRetry();
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl btn-primary-orange px-4 py-2 text-xs font-semibold shadow-xs cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Retry Request
@@ -266,16 +266,16 @@ export function ErrorState({
     <div
       role="alert"
       aria-live="assertive"
-      className={`flex min-h-[240px] w-full flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/40 p-8 text-center ${className}`}
+      className={`flex min-h-[240px] w-full flex-col items-center justify-center rounded-2xl border border-border-default bg-surface-danger-soft p-8 text-center ${className}`}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-primary border border-border-default text-text-danger">
         <AlertCircle className="h-7 w-7" aria-hidden="true" />
       </div>
 
-      <h3 className="mt-4 text-base font-semibold text-neutral-900 sm:text-lg">
+      <h3 className="mt-4 text-base font-semibold text-text-primary sm:text-lg">
         {title}
       </h3>
-      <p className="mt-1.5 max-w-md text-sm text-red-700 font-mono break-words">
+      <p className="mt-1.5 max-w-md text-sm text-text-danger font-mono break-words">
         {errorMessage}
       </p>
 
@@ -284,7 +284,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-red-700 active:bg-red-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent-danger-solid px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             {resetLabel}

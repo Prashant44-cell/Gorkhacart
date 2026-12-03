@@ -18,7 +18,10 @@
     "db:generate": "pnpm --filter @gorkhakart/db generate",
     "db:migrate": "pnpm --filter @gorkhakart/db migrate",
     "db:push": "pnpm --filter @gorkhakart/db push",
-    "db:seed": "pnpm --filter @gorkhakart/db seed"
+    "db:seed": "pnpm --filter @gorkhakart/db seed",
+    "smoke:web": "node tests/runtime/http-smoke.mjs",
+    "smoke:api": "node tests/runtime/api-smoke.mjs",
+    "smoke:load": "node tests/runtime/load-smoke.mjs"
   },
   "packageManager": "pnpm@10.20.0",
   "devDependencies": {

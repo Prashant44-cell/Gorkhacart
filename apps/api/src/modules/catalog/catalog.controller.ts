@@ -17,8 +17,8 @@ router.get("/products", async (req: Request, res: Response) => {
     const minPrice = req.query.minPrice ? parseFloat(req.query.minPrice as string) : undefined;
     const maxPrice = req.query.maxPrice ? parseFloat(req.query.maxPrice as string) : undefined;
     const sort = req.query.sort as string;
-    const page = parseInt((req.query.page as string) || "1", 10);
-    const pageSize = parseInt((req.query.pageSize as string) || "50", 10);
+    const page = Math.max(1, Math.min(100000, parseInt((req.query.page as string) || "1", 10) || 1));
+    const pageSize = Math.max(1, Math.min(100, parseInt((req.query.pageSize as string) || "50", 10) || 50));
 
     const allProducts = catalogStore.getProducts({
       category,
@@ -46,7 +46,7 @@ router.get("/products", async (req: Request, res: Response) => {
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to retrieve products",
+      error: "Failed to retrieve products",
     });
   }
 });
@@ -122,7 +122,7 @@ router.post("/products", requireAuth, requireRoles("ADMIN"), async (req: Request
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to add product.",
+      error: "Failed to add product.",
     });
   }
 });
@@ -149,7 +149,7 @@ router.delete("/products/:id", requireAuth, requireRoles("ADMIN"), async (req: R
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to delete product.",
+      error: "Failed to delete product.",
     });
   }
 });
@@ -167,7 +167,7 @@ router.post("/clear-all", requireAuth, requireRoles("ADMIN"), async (_req: Reque
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to clear products.",
+      error: "Failed to clear products.",
     });
   }
 });
@@ -187,7 +187,7 @@ router.post("/classify", async (req: Request, res: Response) => {
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to classify item",
+      error: "Failed to classify item",
     });
   }
 });
@@ -207,7 +207,7 @@ router.post("/tax-calculate", async (req: Request, res: Response) => {
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to calculate Nepal tax",
+      error: "Failed to calculate Nepal tax",
     });
   }
 });

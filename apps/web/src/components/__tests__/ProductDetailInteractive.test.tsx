@@ -124,4 +124,14 @@ describe("ProductDetailInteractive Suite", () => {
     const addToCartBtn = screen.getByRole("button", { name: /Sold Out/i });
     expect(addToCartBtn).toHaveProperty("disabled", true);
   });
+
+  it("does not calculate or show delivery fee estimates before buying/fixing address at checkout", () => {
+    const fetchSpy = vi.spyOn(global, "fetch");
+    render(<ProductDetailInteractive product={sampleProduct} siteUrl="https://gorkhakart.com" />);
+
+    expect(screen.getByText(/calculated accurately during checkout once your delivery address is confirmed/i)).toBeDefined();
+    expect(screen.queryByText(/Standard Delivery Fee:/i)).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalledWith("/api/checkout/delivery-quote", expect.anything());
+    fetchSpy.mockRestore();
+  });
 });

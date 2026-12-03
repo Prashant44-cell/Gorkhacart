@@ -98,9 +98,9 @@ export function BulkActionBar({
   };
 
   const variantButtonStyles = {
-    default: "bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white",
-    primary: "bg-orange-600 hover:bg-orange-500 active:bg-orange-700 text-white",
-    destructive: "bg-red-600 hover:bg-red-500 active:bg-red-700 text-white",
+    default: "bg-surface-secondary hover:bg-surface-primary text-text-primary border border-border-default",
+    primary: "btn-primary-orange",
+    destructive: "bg-accent-danger-solid hover:opacity-90 text-white",
   };
 
   return (
@@ -108,11 +108,11 @@ export function BulkActionBar({
       <div
         role="region"
         aria-label="Bulk actions toolbar"
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex max-w-[92vw] items-center gap-3 rounded-2xl bg-neutral-900/95 px-5 py-3 text-white shadow-2xl backdrop-blur-md transition-all duration-200 ease-out border border-neutral-700/60 ${className}`}
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex max-w-[92vw] items-center gap-3 rounded-2xl bg-surface-elevated px-5 py-3 text-text-primary shadow-2xl backdrop-blur-md transition-all duration-200 ease-out border border-border-default ${className}`}
       >
         {/* Selection Count Badge */}
-        <div className="flex items-center gap-2 pr-2 border-r border-neutral-700">
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-600 text-[10px] font-bold">
+        <div className="flex items-center gap-2 pr-2 border-r border-border-default">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-primary text-white text-[11px] font-bold">
             <Check className="h-3 w-3 stroke-[3]" />
           </div>
           <span className="text-xs font-semibold whitespace-nowrap">
@@ -147,13 +147,13 @@ export function BulkActionBar({
         </div>
 
         {/* Clear Selection / Deselect All */}
-        <div className="pl-2 border-l border-neutral-700">
+        <div className="pl-2 border-l border-border-default">
           <button
             type="button"
             onClick={onClearSelection}
             title="Deselect all (Esc)"
             aria-label="Clear selection"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-800 hover:text-white transition-colors cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-surface-elevated hover:text-text-primary transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

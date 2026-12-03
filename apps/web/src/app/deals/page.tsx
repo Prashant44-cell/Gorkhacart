@@ -4,6 +4,8 @@ import { Product } from "@gorkhakart/shared";
 import { Zap, Clock, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Flash Deals & Discounts | Gorkhacart Nepal 🇳🇵",
   description: "Limited time flash deals, highest discounts, and special offers on tech gadgets, fashion, and home appliances in Nepal.",
@@ -43,53 +45,53 @@ export default async function DealsPage() {
   return (
     <div className="container mx-auto px-4 py-8 space-y-8">
       {/* Deals Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0284c7] via-[#0ea5e9] to-[#075985] text-white p-6 sm:p-10 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="rounded-3xl bg-gradient-to-r from-surface-info-soft via-surface-primary to-surface-accent-soft text-text-primary border border-border-default p-6 sm:p-10 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-3 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md">
-            <Zap size={14} className="fill-yellow-300 text-yellow-300" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-surface-accent-soft text-text-accent border border-border-default">
+            <Zap size={14} className="text-text-accent" />
             <span>Limited-Time Flash Deals</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-text-primary">
             Best Discounts & Prices in Nepal 🇳🇵
           </h1>
-          <p className="text-xs sm:text-sm text-white/90">
-            Grab top-tier gadgets, laptops, smartphones, and Nepali gifts at unbeatable flash sale rates.
+          <p className="text-xs sm:text-sm text-text-secondary">
+            Discover verified marketplace discounts and curated specials at competitive flash sale rates.
           </p>
         </div>
 
         {/* Live Timer Box */}
-        <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 shrink-0 text-center space-y-2">
-          <p className="text-xs font-bold text-yellow-300 uppercase tracking-wider flex items-center justify-center gap-1">
+        <div className="bg-surface-primary p-4 rounded-2xl border border-border-default shrink-0 text-center space-y-2 shadow-2xs">
+          <p className="text-xs font-medium text-text-accent uppercase tracking-wider flex items-center justify-center gap-1">
             <Clock size={13} /> Sale Closes In:
           </p>
-          <div className="flex items-center gap-2 text-xl sm:text-2xl font-black">
-            <div className="bg-white text-sky-700 px-2.5 py-1 rounded-lg shadow-sm">06</div>
+          <div className="flex items-center gap-2 text-xl sm:text-2xl font-semibold text-text-primary">
+            <div className="bg-surface-info-soft text-text-info border border-border-default px-2.5 py-1 rounded-lg">06</div>
             <span>:</span>
-            <div className="bg-white text-sky-700 px-2.5 py-1 rounded-lg shadow-sm">42</div>
+            <div className="bg-surface-info-soft text-text-info border border-border-default px-2.5 py-1 rounded-lg">42</div>
             <span>:</span>
-            <div className="bg-white text-sky-700 px-2.5 py-1 rounded-lg shadow-sm">19</div>
+            <div className="bg-surface-info-soft text-text-info border border-border-default px-2.5 py-1 rounded-lg">19</div>
           </div>
-          <p className="text-[10px] text-white/80">Refreshes every 24 hours</p>
+          <p className="text-[10px] text-text-muted">Refreshes every 24 hours</p>
         </div>
       </div>
 
       {/* Trust Badges Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-3.5 bg-white rounded-2xl border border-gray-200 flex items-center gap-3 shadow-2xs">
-          <Truck size={18} className="text-sky-600" />
-          <span className="text-xs font-semibold text-gray-800">
+        <div className="p-3.5 bg-surface-primary rounded-2xl border border-border-default flex items-center gap-3 shadow-2xs">
+          <Truck size={18} className="text-text-info" aria-hidden="true" />
+          <span className="text-xs font-semibold text-text-primary">
             Delivery Rates Calculated by Zone at Checkout
           </span>
         </div>
-        <div className="p-3.5 bg-white rounded-2xl border border-gray-200 flex items-center gap-3 shadow-2xs">
-          <ShieldCheck size={18} className="text-emerald-600" />
-          <span className="text-xs font-semibold text-gray-800">
+        <div className="p-3.5 bg-surface-primary rounded-2xl border border-border-default flex items-center gap-3 shadow-2xs">
+          <ShieldCheck size={18} className="text-text-success" aria-hidden="true" />
+          <span className="text-xs font-semibold text-text-primary">
             100% Genuine & All Taxes Included
           </span>
         </div>
-        <div className="p-3.5 bg-white rounded-2xl border border-gray-200 flex items-center gap-3 shadow-2xs">
-          <Zap size={18} className="text-amber-500" />
-          <span className="text-xs font-semibold text-gray-800">
+        <div className="p-3.5 bg-surface-primary rounded-2xl border border-border-default flex items-center gap-3 shadow-2xs">
+          <Zap size={18} className="text-text-warning" aria-hidden="true" />
+          <span className="text-xs font-semibold text-text-primary">
             Up to 60% OFF Daily Verified Markdown
           </span>
         </div>
@@ -98,23 +100,23 @@ export default async function DealsPage() {
 
       {/* Deals Products Grid */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-gray-900">
+        <div className="flex items-center justify-between pb-2 border-b border-border-default">
+          <h2 className="text-lg font-bold text-text-primary">
             Active Flash Deals ({products.length})
           </h2>
-          <span className="text-xs text-gray-500">Prices in Nepalese Rupees (NPR)</span>
+          <span className="text-xs text-text-secondary">Prices in Nepalese Rupees (NPR)</span>
         </div>
 
         {products.length === 0 ? (
-          <div className="p-10 rounded-3xl bg-white border border-gray-200 text-center space-y-3">
-            <h3 className="font-extrabold text-gray-900 text-base">
+          <div className="p-10 rounded-3xl bg-surface-primary border border-border-default text-center space-y-3">
+            <h3 className="font-extrabold text-text-primary text-base">
               No Flash Deals Currently Active
             </h3>
-            <p className="text-xs text-gray-500 max-w-sm mx-auto">
+            <p className="text-xs text-text-secondary max-w-sm mx-auto">
               Check back regularly for special discounts and upcoming flash deals across Nepal!
             </p>
             <div className="pt-2">
-              
+
             </div>
           </div>
         ) : (

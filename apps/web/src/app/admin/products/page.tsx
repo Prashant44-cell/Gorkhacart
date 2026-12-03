@@ -23,9 +23,14 @@ import {
   Image as ImageIcon,
   Loader2,
   AlertCircle,
+  Edit3,
 } from "lucide-react";
 import clsx from "clsx";
 import { ProductImage } from "@/components/ProductImage";
+import { ProductAdvancedEditor } from "@/components/admin/ProductAdvancedEditor";
+import { OffersAdminPanel } from "@/components/admin/OffersAdminPanel";
+import { WarehousesAdminPanel } from "@/components/admin/WarehousesAdminPanel";
+import { ReviewsModerationPanel } from "@/components/admin/ReviewsModerationPanel";
 
 export default function AdminProductsPage() {
   const router = useRouter();
@@ -60,6 +65,10 @@ export default function AdminProductsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [activeAdminTab, setActiveAdminTab] = useState<
+    "catalog" | "advanced-create" | "offers" | "warehouses" | "reviews"
+  >("catalog");
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
   // Enforce admin permission on client
   useEffect(() => {
@@ -87,7 +96,7 @@ export default function AdminProductsPage() {
   const fetchProducts = async () => {
     try {
       setLoadingItems(true);
-      const res = await fetch(`/api/catalog/products?_t=${Date.now()}`, {
+      const res = await fetch(`/api/catalog/products?includeInactive=true&_t=${Date.now()}`, {
         cache: "no-store",
         headers: {
           "Cache-Control": "no-cache",
@@ -250,21 +259,21 @@ export default function AdminProductsPage() {
   return (
     <div className="container mx-auto px-4 py-6 max-w-6xl space-y-6">
       {/* Admin Header Navigation Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
+      <div className="bg-surface-primary rounded-3xl p-6 sm:p-7 border border-border-default shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden">
         <div className="flex items-center gap-4">
-          <div className="w-13 h-13 rounded-2xl bg-[#EAF5FF] text-[#0284c7] flex items-center justify-center font-bold text-xl border border-[#D6EBFF] shrink-0 shadow-2xs">
-            <Package size={26} />
+          <div className="w-13 h-13 rounded-2xl bg-surface-info-soft text-text-info flex items-center justify-center font-bold text-xl border border-border-default shrink-0 shadow-2xs">
+            <Package size={26} aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#0284c7] bg-[#EAF5FF] px-2.5 py-0.5 rounded-full border border-[#D6EBFF]">
+              <span className="text-[11px] font-black uppercase tracking-wider text-text-info bg-surface-info-soft px-2.5 py-0.5 rounded-full border border-border-default">
                 Catalog Operations
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#263746] tracking-tight mt-1">
+            <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight mt-1">
               Product &amp; Catalog Manager
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Add new catalog products, update inventory stock, and manage live Nepal marketplace listings.
             </p>
           </div>
@@ -273,9 +282,9 @@ export default function AdminProductsPage() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-surface-secondary hover:bg-surface-elevated border border-border-default text-text-primary font-bold text-xs rounded-xl transition-colors min-h-[44px]"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={15} aria-hidden="true" />
             <span>Admin Dashboard</span>
           </Link>
           <button
@@ -284,9 +293,9 @@ export default function AdminProductsPage() {
               fetchProducts();
               fetchCategories();
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#EAF5FF] hover:bg-[#D6EBFF] text-[#0284c7] border border-[#D6EBFF] font-bold text-xs rounded-xl transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-surface-info-soft hover:opacity-90 text-text-info border border-border-default font-bold text-xs rounded-xl transition-opacity min-h-[44px]"
           >
-            <RefreshCw size={15} className={loadingItems ? "animate-spin" : ""} />
+            <RefreshCw size={15} className={loadingItems ? "animate-spin" : ""} aria-hidden="true" />
             <span>Refresh</span>
           </button>
         </div>
@@ -294,15 +303,15 @@ export default function AdminProductsPage() {
 
       {/* Action Error Banner */}
       {actionError && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div role="alert" className="p-4 rounded-2xl bg-surface-danger-soft border border-border-default text-text-danger flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-2.5">
-            <AlertCircle size={18} className="text-rose-600 shrink-0" />
+            <AlertCircle size={18} className="text-text-danger shrink-0" aria-hidden="true" />
             <span className="text-xs font-bold">{actionError}</span>
           </div>
           <button
             type="button"
             onClick={() => setActionError(null)}
-            className="text-rose-600 hover:text-rose-800 text-xs font-bold px-2 py-1"
+            className="text-text-danger hover:underline text-xs font-bold px-2 py-1"
           >
             Dismiss
           </button>
@@ -311,29 +320,97 @@ export default function AdminProductsPage() {
 
       {/* Action Success Banner */}
       {actionSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div role="status" className="p-4 rounded-2xl bg-surface-success-soft border border-border-default text-text-success flex items-center justify-between gap-3 shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+            <CheckCircle2 size={18} className="text-text-success shrink-0" aria-hidden="true" />
             <span className="text-xs font-bold">{actionSuccess}</span>
           </div>
           <button
             type="button"
             onClick={() => setActionSuccess(null)}
-            className="text-emerald-700 hover:text-emerald-900 text-xs font-bold px-2 py-1"
+            className="text-text-success hover:underline text-xs font-bold px-2 py-1"
           >
             Dismiss
           </button>
         </div>
       )}
 
+      {/* Admin Product System Workspace Tabs */}
+      <nav
+        aria-label="Product management workspace sections"
+        className="flex flex-wrap items-center gap-2 bg-surface-primary p-2 rounded-2xl border border-border-default"
+      >
+        {(
+          [
+            { id: "catalog", label: "Catalog & Quick Listing" },
+            { id: "advanced-create", label: "Full Product / Variant Studio" },
+            { id: "offers", label: "Offers & Cashback" },
+            { id: "warehouses", label: "Warehouses & Stock" },
+            { id: "reviews", label: "Reviews Moderation" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setEditingProduct(null);
+              setActiveAdminTab(tab.id);
+            }}
+            aria-pressed={activeAdminTab === tab.id && !editingProduct}
+            className={clsx(
+              "px-4 py-2 rounded-xl text-xs font-bold transition-colors min-h-[40px]",
+              activeAdminTab === tab.id && !editingProduct
+                ? "btn-primary-orange shadow-2xs"
+                : "text-text-secondary hover:text-text-primary hover:bg-surface-secondary"
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      {editingProduct && (
+        <ProductAdvancedEditor
+          mode="edit"
+          initialProduct={editingProduct}
+          allProducts={listedProducts}
+          onSaved={async () => {
+            setEditingProduct(null);
+            await Promise.all([fetchProducts(), fetchCategories()]);
+          }}
+          onCancel={() => setEditingProduct(null)}
+        />
+      )}
+
+      {!editingProduct && activeAdminTab === "advanced-create" && (
+        <ProductAdvancedEditor
+          mode="create"
+          allProducts={listedProducts}
+          onSaved={async () => {
+            setActiveAdminTab("catalog");
+            await Promise.all([fetchProducts(), fetchCategories()]);
+          }}
+        />
+      )}
+
+      {!editingProduct && activeAdminTab === "offers" && (
+        <OffersAdminPanel products={listedProducts} />
+      )}
+
+      {!editingProduct && activeAdminTab === "warehouses" && <WarehousesAdminPanel />}
+
+      {!editingProduct && activeAdminTab === "reviews" && <ReviewsModerationPanel />}
+
+      {!editingProduct && activeAdminTab === "catalog" && (
+        <>
       {/* Success Banner After Adding Item */}
       {successMessage && createdProduct && (
-        <div className="p-5 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs animate-in fade-in">
+        <div className="p-5 rounded-3xl bg-surface-success-soft border border-border-default text-text-primary flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs animate-in fade-in">
           <div className="flex items-center gap-3">
-            <CheckCircle2 size={24} className="text-emerald-600 shrink-0" />
+            <CheckCircle2 size={24} className="text-text-success shrink-0" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-sm text-[#263746]">{successMessage}</h3>
-              <p className="text-xs text-emerald-700 mt-0.5">
+              <h3 className="font-bold text-sm text-text-primary">{successMessage}</h3>
+              <p className="text-xs text-text-success mt-0.5">
                 Category: <span className="font-bold">{createdProduct.category}</span> • 
                 Selling Price: <span className="font-bold">Rs. {createdProduct.basePrice.toLocaleString()}</span>
               </p>
@@ -342,14 +419,14 @@ export default function AdminProductsPage() {
           <div className="flex gap-2">
             <Link
               href={`/catalog/${createdProduct.id}`}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-2xs transition-all"
+              className="px-4 py-2 bg-accent-success-solid hover:opacity-90 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-2xs transition-opacity"
             >
               <span>View in Store</span>
-              <ExternalLink size={14} />
+              <ExternalLink size={14} aria-hidden="true" />
             </Link>
             <Link
               href="/catalog"
-              className="px-4 py-2 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all"
+              className="px-4 py-2 bg-surface-primary hover:bg-surface-elevated text-text-success border border-border-default font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors"
             >
               <span>Browse Catalog</span>
             </Link>
@@ -360,25 +437,25 @@ export default function AdminProductsPage() {
       {/* Main Form Layout: 7 Cols Editor / 5 Cols Price & Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Form: Product Inputs */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-6">
+        <div className="lg:col-span-7 bg-surface-primary rounded-3xl p-6 sm:p-7 border border-border-default shadow-2xs space-y-6">
           <div>
-            <h2 className="text-lg font-black text-[#263746]">Add New Marketplace Item</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Categories are created fresh when you list new products.
+            <h2 className="text-lg font-semibold text-text-primary">Add New Marketplace Item</h2>
+            <p className="text-xs text-text-secondary mt-0.5">
+              Category is decided here when adding this product.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* 1. Title */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                 Product Title / Name *
               </label>
               <input
                 type="text"
                 required
                 placeholder="e.g. Handcrafted Brass Singing Bowl, Organic Ilam Tea"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none text-[#263746] bg-slate-50/50"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-medium focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none text-text-primary placeholder:text-placeholder-text bg-input-background"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -386,34 +463,34 @@ export default function AdminProductsPage() {
 
             {/* 2. Description */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                 Item Description
               </label>
               <textarea
                 rows={3}
                 placeholder="Describe product highlights, materials, size, and origin..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none text-[#263746] bg-slate-50/50 resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-medium focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none text-text-primary placeholder:text-placeholder-text bg-input-background resize-none"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
 
             {/* 3. Fresh Category & Subcategory Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-[#EAF5FF]/40 border border-[#D6EBFF]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl bg-surface-info-soft border border-border-default">
               <div>
-                <label className="block text-xs font-bold text-[#125B96] uppercase tracking-wider mb-1 flex items-center justify-between">
+                <label className="block text-xs font-bold text-text-info uppercase tracking-wider mb-1 flex items-center justify-between">
                   <span>Category * (Adds Fresh)</span>
                 </label>
                 <div className="relative">
-                  <Tag className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+                  <Tag className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={15} aria-hidden="true" />
                   <input
                     type="text"
                     required
                     list="active-category-list"
-                    placeholder="e.g. Handicrafts, Gifts, Clothing"
+                    placeholder="Enter category for this product"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#D6EBFF] text-xs font-bold text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-input-background border border-input-border text-xs font-medium text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none"
                   />
                   <datalist id="active-category-list">
                     {existingCategories.map((c) => (
@@ -421,13 +498,13 @@ export default function AdminProductsPage() {
                     ))}
                   </datalist>
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[11px] text-text-secondary mt-1">
                   Type any category. It will be added fresh to the catalog.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#125B96] uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-text-info uppercase tracking-wider mb-1">
                   Subcategory (Optional)
                 </label>
                 <input
@@ -435,7 +512,7 @@ export default function AdminProductsPage() {
                   placeholder="e.g. Wooden Statues, Organic Spices"
                   value={subcategory}
                   onChange={(e) => setSubcategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D6EBFF] text-xs font-medium text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-input-background border border-input-border text-xs font-medium text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none"
                 />
               </div>
             </div>
@@ -443,7 +520,7 @@ export default function AdminProductsPage() {
             {/* 4. Price & Total Stock */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                   Base Price (NPR Rs.) *
                 </label>
                 <input
@@ -452,12 +529,12 @@ export default function AdminProductsPage() {
                   min={1}
                   value={basePrice}
                   onChange={(e) => setBasePrice(Math.max(1, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-bold text-text-primary focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none bg-input-background"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                   Available Stock *
                 </label>
                 <input
@@ -466,12 +543,12 @@ export default function AdminProductsPage() {
                   min={0}
                   value={totalStock}
                   onChange={(e) => setTotalStock(Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-medium text-text-primary focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none bg-input-background"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                   Brand / Maker
                 </label>
                 <input
@@ -479,14 +556,14 @@ export default function AdminProductsPage() {
                   placeholder="e.g. Himalayan Crafts"
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none bg-slate-50/50"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-medium text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none bg-input-background"
                 />
               </div>
             </div>
 
             {/* 5. Product Image URL */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-1.5">
                 Image Link / URL (Optional)
               </label>
               <input
@@ -494,22 +571,22 @@ export default function AdminProductsPage() {
                 placeholder="https://images.unsplash.com/..."
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-[#263746] focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] outline-none bg-slate-50/50"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-input-border text-xs font-medium text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 outline-none bg-input-background"
               />
             </div>
 
             {/* 6. Specifications rows */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
+            <div className="space-y-3 pt-2 border-t border-border-subtle">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider">
                   Specifications
                 </label>
                 <button
                   type="button"
                   onClick={handleAddSpecRow}
-                  className="text-xs text-[#0284c7] font-bold hover:underline inline-flex items-center gap-1"
+                  className="text-xs text-text-info font-bold hover:underline inline-flex items-center gap-1"
                 >
-                  <Plus size={14} /> Add Specification
+                  <Plus size={14} aria-hidden="true" /> Add Specification
                 </button>
               </div>
 
@@ -520,23 +597,23 @@ export default function AdminProductsPage() {
                     placeholder="Key (e.g. Material, Color)"
                     value={spec.key}
                     onChange={(e) => handleSpecChange(sIdx, "key", e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#263746] outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] bg-slate-50/50"
+                    className="flex-1 px-3 py-2 rounded-xl border border-input-border text-xs text-text-primary placeholder:text-placeholder-text outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 bg-input-background"
                   />
                   <input
                     type="text"
                     placeholder="Value (e.g. Brass, Natural)"
                     value={spec.value}
                     onChange={(e) => handleSpecChange(sIdx, "value", e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#263746] outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7] bg-slate-50/50"
+                    className="flex-1 px-3 py-2 rounded-xl border border-input-border text-xs text-text-primary placeholder:text-placeholder-text outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 bg-input-background"
                   />
                   {specs.length > 1 && (
                     <button
                       type="button"
                       onClick={() => handleRemoveSpecRow(sIdx)}
-                      className="p-2 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
+                      className="p-2 text-text-muted hover:text-text-danger rounded-lg transition-colors"
                       aria-label="Remove spec"
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -544,19 +621,19 @@ export default function AdminProductsPage() {
             </div>
 
             {/* 7. Made in Nepal Switch */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-success-soft border border-border-default">
               <div className="flex items-center gap-2.5">
-                <span className="text-xl">🇳🇵</span>
+                <span className="text-xl" aria-hidden="true">🇳🇵</span>
                 <div>
-                  <h4 className="text-xs font-bold text-[#263746]">Genuine Made in Nepal Product</h4>
-                  <p className="text-[11px] text-slate-500">Highlighted in the Nepal Initiative Showcase</p>
+                  <h4 className="text-xs font-bold text-text-primary">Genuine Made in Nepal Product</h4>
+                  <p className="text-[11px] text-text-secondary">Highlighted in the Nepal Initiative Showcase</p>
                 </div>
               </div>
               <input
                 type="checkbox"
                 checked={madeInNepal}
                 onChange={(e) => setMadeInNepal(e.target.checked)}
-                className="w-4 h-4 text-[#0284c7] rounded focus:ring-[#0284c7] cursor-pointer"
+                className="w-4 h-4 text-text-info rounded focus:ring-focus-ring cursor-pointer"
               />
             </div>
 
@@ -564,13 +641,13 @@ export default function AdminProductsPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 bg-[#F85606] hover:bg-[#e04e05] text-white font-black text-sm rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 min-h-[46px] focus:outline-none focus:ring-2 focus:ring-[#F85606]"
+              className="btn-primary-orange w-full py-3.5 font-black text-sm rounded-xl shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 min-h-[46px] focus-visible:outline-2 focus-visible:outline-focus-ring"
             >
               {isSubmitting ? (
                 <span>Publishing to Marketplace...</span>
               ) : (
                 <>
-                  <Plus size={18} />
+                  <Plus size={18} aria-hidden="true" />
                   <span>Publish Item &amp; Activate Category</span>
                 </>
               )}
@@ -581,72 +658,72 @@ export default function AdminProductsPage() {
         {/* Right Side: Price Breakdown & Card Preview */}
         <div className="lg:col-span-5 space-y-6">
           {/* Price Breakdown Card */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-surface-primary rounded-3xl p-6 border border-border-default shadow-2xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center font-bold">
-                  <Calculator size={18} />
+                <div className="w-9 h-9 rounded-xl bg-surface-success-soft text-text-success border border-border-default flex items-center justify-center font-bold">
+                  <Calculator size={18} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-black text-xs text-[#263746]">Price &amp; Tax Breakdown</h3>
-                  <p className="text-[10px] text-slate-400">All prices in NPR (Rs.)</p>
+                  <h3 className="font-black text-xs text-text-primary">Price &amp; Tax Breakdown</h3>
+                  <p className="text-[11px] text-text-muted">All prices in NPR (Rs.)</p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              <span className="text-[11px] font-bold text-text-success bg-surface-success-soft px-2.5 py-0.5 rounded-full border border-border-default">
                 Official Rates 🇳🇵
               </span>
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-600">Base Item Price:</span>
-                <span className="font-bold text-[#263746]">Rs. {basePrice.toLocaleString()}</span>
+              <div className="flex justify-between py-1 border-b border-border-subtle">
+                <span className="text-text-secondary">Base Item Price:</span>
+                <span className="font-bold text-text-primary">Rs. {basePrice.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-600">Value Added Tax ({Math.round(taxCalculation.vatRate * 100)}%):</span>
-                <span className="font-bold text-[#0284c7]">+ Rs. {taxCalculation.vatAmount.toLocaleString()}</span>
+              <div className="flex justify-between py-1 border-b border-border-subtle">
+                <span className="text-text-secondary">Value Added Tax ({Math.round(taxCalculation.vatRate * 100)}%):</span>
+                <span className="font-bold text-text-info">+ Rs. {taxCalculation.vatAmount.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Total Tax:</span>
-                <span className="font-bold text-slate-700">Rs. {taxCalculation.totalTax.toLocaleString()}</span>
+              <div className="flex justify-between py-1 border-b border-border-subtle">
+                <span className="text-text-muted">Total Tax:</span>
+                <span className="font-bold text-text-primary">Rs. {taxCalculation.totalTax.toLocaleString()}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#EAF5FF]/80 border border-[#D6EBFF]">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#125B96]">
+            <div className="p-4 rounded-2xl bg-surface-info-soft border border-border-default">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-info">
                 Customer Selling Price (Tax Included):
               </span>
-              <div className="text-2xl font-black text-[#263746] mt-0.5">
+              <div className="text-2xl font-black text-text-primary mt-0.5">
                 Rs. {taxCalculation.customerMrp.toLocaleString()}
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-text-secondary mt-1">
                 Delivery rates apply based on selected courier partner service coverage.
               </p>
             </div>
           </div>
 
           {/* Live Card Preview */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-3">
-            <h3 className="font-bold text-xs text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-              <ImageIcon size={14} className="text-[#0284c7]" />
+          <div className="bg-surface-primary rounded-3xl p-6 border border-border-default shadow-2xs space-y-3">
+            <h3 className="font-bold text-xs text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+              <ImageIcon size={14} className="text-text-info" aria-hidden="true" />
               <span>Live Store Card Preview</span>
             </h3>
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
-              <div className="h-40 bg-slate-200 rounded-xl relative overflow-hidden flex items-center justify-center">
+            <div className="p-4 bg-surface-secondary rounded-2xl border border-border-default space-y-2">
+              <div className="h-40 bg-surface-elevated rounded-xl relative overflow-hidden flex items-center justify-center border border-border-subtle">
                 {imageUrl ? (
                   <ProductImage src={imageUrl} alt={name || "Product"} fill className="object-cover" />
                 ) : (
-                  <ImageIcon className="text-slate-400" size={32} />
+                  <ImageIcon className="text-text-muted" size={32} aria-hidden="true" />
                 )}
                 {madeInNepal && (
-                  <span className="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-2xs">
+                  <span className="absolute top-2 left-2 bg-accent-success-solid text-white text-[11px] font-bold px-2 py-0.5 rounded-full z-10 shadow-2xs">
                     🇳🇵 Made in Nepal
                   </span>
                 )}
               </div>
-              <h4 className="font-black text-sm text-[#263746] truncate">{name || "Your Item Title"}</h4>
-              <p className="text-xs text-slate-500 truncate">{category || "Category will appear here"}</p>
-              <div className="text-base font-black text-[#0284c7]">
+              <h4 className="font-black text-sm text-text-primary truncate">{name || "Your Item Title"}</h4>
+              <p className="text-xs text-text-secondary truncate">{category || "Category will appear here"}</p>
+              <div className="text-base font-black text-text-info">
                 Rs. {taxCalculation.customerMrp.toLocaleString()}
               </div>
             </div>
@@ -655,22 +732,22 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Catalog Items Management Table */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div className="bg-surface-primary rounded-3xl p-6 sm:p-7 border border-border-default shadow-2xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
           <div>
-            <h2 className="text-base font-black text-[#263746]">
+            <h2 className="text-base font-black text-text-primary">
               Current Catalog Products ({listedProducts.length})
             </h2>
-            <p className="text-xs text-slate-500">Live products accessible to shoppers.</p>
+            <p className="text-xs text-text-secondary">Live products accessible to shoppers.</p>
           </div>
         </div>
 
         {listedProducts.length === 0 ? (
-          <p className="text-xs text-slate-500 italic py-6 text-center">No items currently listed in the catalog.</p>
+          <p className="text-xs text-text-secondary italic py-6 text-center">No items currently listed in the catalog.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/70 text-slate-400 font-extrabold uppercase text-[10px] tracking-wider border-b border-slate-200">
+              <thead className="bg-surface-secondary text-text-secondary font-extrabold uppercase text-[11px] tracking-wider border-b border-border-default">
                 <tr>
                   <th className="p-3">Product</th>
                   <th className="p-3">Category</th>
@@ -679,29 +756,37 @@ export default function AdminProductsPage() {
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border-subtle">
                 {listedProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={p.id} className="hover:bg-surface-secondary transition-colors">
                     <td className="p-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 relative shrink-0 border border-slate-200">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden bg-surface-secondary relative shrink-0 border border-border-default">
                           <ProductImage src={p.images?.[0] || "/product-placeholder.svg"} alt={p.name} fill className="object-cover" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#263746]">{p.name}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{p.sku}</p>
+                          <p className="font-bold text-text-primary">{p.name}</p>
+                          <p className="text-[11px] text-text-muted font-mono">{p.sku}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="p-3 text-slate-600 font-medium">{p.category}</td>
-                    <td className="p-3 font-mono font-bold text-[#0284c7]">Rs. {p.basePrice.toLocaleString()}</td>
-                    <td className="p-3 font-semibold text-slate-700">{p.totalStock} units</td>
+                    <td className="p-3 text-text-secondary font-medium">{p.category}</td>
+                    <td className="p-3 font-mono font-bold text-text-info">Rs. {p.basePrice.toLocaleString()}</td>
+                    <td className="p-3 font-semibold text-text-primary">{p.totalStock} units</td>
                     <td className="p-3 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingProduct(p)}
+                          className="px-3 py-1.5 bg-surface-info-soft hover:opacity-90 border border-border-default text-text-info rounded-lg text-xs font-semibold transition-colors flex items-center gap-1"
+                        >
+                          <Edit3 size={12} aria-hidden="true" />
+                          <span>Edit</span>
+                        </button>
                         <Link
-                          href={`/catalog/${p.id}`}
+                          href={`/catalog/${encodeURIComponent(p.slug || p.id)}`}
                           target="_blank"
-                          className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors"
+                          className="px-3 py-1.5 bg-surface-secondary hover:bg-surface-elevated border border-border-default text-text-primary rounded-lg text-xs font-semibold transition-colors"
                         >
                           View
                         </Link>
@@ -713,20 +798,20 @@ export default function AdminProductsPage() {
                           className={clsx(
                             "px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 min-h-[34px]",
                             deletingId === p.id
-                              ? "bg-amber-100 text-amber-800 cursor-wait"
+                              ? "bg-surface-warning-soft text-text-warning border border-border-default cursor-wait"
                               : deletingId !== null
-                              ? "bg-slate-100 text-slate-400 cursor-not-allowed opacity-50"
-                              : "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200"
+                              ? "bg-surface-secondary text-text-muted border border-border-default cursor-not-allowed opacity-50"
+                              : "bg-surface-danger-soft hover:opacity-90 text-text-danger border border-border-default"
                           )}
                         >
                           {deletingId === p.id ? (
                             <>
-                              <Loader2 size={12} className="animate-spin" />
+                              <Loader2 size={12} className="animate-spin" aria-hidden="true" />
                               <span>Removing...</span>
                             </>
                           ) : (
                             <>
-                              <Trash2 size={12} />
+                              <Trash2 size={12} aria-hidden="true" />
                               <span>Delete</span>
                             </>
                           )}
@@ -740,6 +825,8 @@ export default function AdminProductsPage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -244,7 +244,7 @@ export function CommandPalette() {
         category: "Customer",
         iconName: "LogOut",
         action: () => {
-          logout().catch(() => {});
+          logout().catch(() => { });
         },
         keywords: ["logout", "signout", "exit"],
       });
@@ -471,38 +471,39 @@ export function CommandPalette() {
       role="dialog"
       aria-modal="true"
       aria-label="Global Command Palette"
-      className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4 overflow-y-auto animate-in fade-in duration-150"
+      style={{ backgroundColor: "var(--surface-overlay)" }}
+      className="fixed inset-0 z-[200] backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4 overflow-y-auto animate-in fade-in duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[80vh] transition-all transform scale-100 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl bg-surface-elevated text-text-primary rounded-2xl shadow-2xl border border-border-default overflow-hidden flex flex-col max-h-[80vh] transition-all transform scale-100 animate-in zoom-in-95 duration-150"
         onKeyDown={handleKeyDown}
       >
         {/* Search Input Bar */}
-        <div className="relative flex items-center px-4 py-3.5 border-b border-gray-100 bg-gray-50/50">
-          <Search className="text-gray-400 shrink-0 mr-3" size={20} />
+        <div className="relative flex items-center px-4 py-3.5 border-b border-border-subtle bg-surface-secondary">
+          <Search className="text-text-muted shrink-0 mr-3" size={20} aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command, search catalog, or navigate pages..."
-            className="w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+            className="w-full bg-transparent text-sm text-text-primary placeholder:text-placeholder-text focus:outline-none border-none"
             aria-label="Search commands"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="p-1 text-gray-400 hover:text-gray-600 rounded-md transition-colors mr-2"
+              className="p-1.5 text-text-muted hover:text-text-primary rounded-md transition-colors mr-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
               aria-label="Clear query"
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-gray-400 bg-white border border-gray-200 rounded-md shadow-2xs">
+          <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold text-text-muted bg-surface-primary border border-border-default rounded-md shadow-2xs">
             ESC
           </kbd>
         </div>
@@ -510,13 +511,13 @@ export function CommandPalette() {
         {/* Results List */}
         <div
           ref={listRef}
-          className="flex-1 overflow-y-auto p-2 divide-y divide-gray-50 max-h-[60vh] focus:outline-none"
+          className="flex-1 overflow-y-auto p-2 divide-y divide-border-subtle max-h-[60vh] focus:outline-none"
           tabIndex={-1}
         >
           {filteredCommands.length === 0 ? (
-            <div className="py-12 text-center text-gray-500">
-              <p className="text-sm font-semibold">No results found for &quot;{query}&quot;</p>
-              <p className="text-xs text-gray-400 mt-1">
+            <div className="py-12 text-center text-text-secondary">
+              <p className="text-sm font-semibold text-text-primary">No results found for &quot;{query}&quot;</p>
+              <p className="text-xs text-text-muted mt-1">
                 Try searching for orders, inventory, catalog, or deals
               </p>
             </div>
@@ -531,40 +532,38 @@ export function CommandPalette() {
                   data-index={idx}
                   onClick={() => executeCommand(cmd)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl cursor-pointer transition-colors text-left group min-h-[44px] ${
-                    isSelected
-                      ? "bg-sky-50 text-sky-900"
-                      : "hover:bg-gray-50 text-gray-800"
-                  }`}
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl cursor-pointer transition-colors text-left group min-h-[44px] ${isSelected
+                    ? "bg-surface-info-soft text-text-primary ring-1 ring-inset ring-border-default"
+                    : "hover:bg-surface-secondary text-text-primary"
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-3">
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected
-                          ? "bg-sky-500 text-white shadow-xs"
-                          : "bg-gray-100 text-gray-500 group-hover:bg-gray-200 group-hover:text-gray-700"
-                      }`}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${isSelected
+                        ? "bg-accent-info text-text-inverse shadow-xs"
+                        : "bg-surface-secondary text-text-secondary group-hover:bg-surface-header group-hover:text-text-primary"
+                        }`}
                     >
-                      <IconComponent size={16} />
+                      <IconComponent size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold truncate leading-tight">
+                        <span className="text-sm font-semibold truncate leading-tight text-text-primary">
                           {cmd.title}
                         </span>
                         {cmd.adminOnly && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 uppercase tracking-wider shrink-0">
+                          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-surface-warning-soft text-text-warning border border-border-default uppercase tracking-wider shrink-0">
                             Admin
                           </span>
                         )}
                         {cmd.category === "Recent" && (
-                          <span className="text-[10px] font-medium text-gray-400 flex items-center gap-0.5 shrink-0">
-                            <Clock size={10} /> Recent
+                          <span className="text-[11px] font-medium text-text-muted flex items-center gap-0.5 shrink-0">
+                            <Clock size={10} aria-hidden="true" /> Recent
                           </span>
                         )}
                       </div>
                       {cmd.subtitle && (
-                        <p className="text-xs text-gray-500 truncate mt-0.5">
+                        <p className="text-xs text-text-secondary truncate mt-0.5">
                           {cmd.subtitle}
                         </p>
                       )}
@@ -573,12 +572,12 @@ export function CommandPalette() {
 
                   <div className="shrink-0 flex items-center">
                     {isSelected ? (
-                      <span className="flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md">
-                        <CornerDownLeft size={12} />
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-text-info bg-surface-primary border border-border-default px-2 py-0.5 rounded-md">
+                        <CornerDownLeft size={12} aria-hidden="true" />
                         Select
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400 capitalize hidden sm:inline-block">
+                      <span className="text-xs text-text-muted capitalize hidden sm:inline-block">
                         {cmd.category}
                       </span>
                     )}
@@ -590,33 +589,33 @@ export function CommandPalette() {
         </div>
 
         {/* Footer Navigation Bar */}
-        <div className="px-4 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+        <div className="px-4 py-2.5 bg-surface-secondary border-t border-border-subtle flex items-center justify-between text-xs text-text-secondary">
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono shadow-2xs">
+              <kbd className="px-1.5 py-0.5 bg-surface-primary border border-border-default rounded text-[11px] font-mono text-text-primary shadow-2xs">
                 ↑
               </kbd>
-              <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono shadow-2xs">
+              <kbd className="px-1.5 py-0.5 bg-surface-primary border border-border-default rounded text-[11px] font-mono text-text-primary shadow-2xs">
                 ↓
               </kbd>
               <span>to navigate</span>
             </span>
             <span className="hidden sm:inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono shadow-2xs">
+              <kbd className="px-1.5 py-0.5 bg-surface-primary border border-border-default rounded text-[11px] font-mono text-text-primary shadow-2xs">
                 ↵
               </kbd>
               <span>to select</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-mono shadow-2xs">
+              <kbd className="px-1.5 py-0.5 bg-surface-primary border border-border-default rounded text-[11px] font-mono text-text-primary shadow-2xs">
                 esc
               </kbd>
               <span>to dismiss</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-gray-400 font-medium">
-            <CommandIcon size={12} />
+          <div className="flex items-center gap-1 text-text-muted font-medium">
+            <CommandIcon size={12} aria-hidden="true" />
             <span>Gorkhacart Command</span>
           </div>
         </div>

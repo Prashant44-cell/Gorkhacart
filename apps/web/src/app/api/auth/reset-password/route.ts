@@ -56,10 +56,8 @@ export async function POST(request: NextRequest) {
 
     const { error: updateError } = await client.auth.updateUser({ password });
     if (updateError) {
-      return NextResponse.json(
-        { error: updateError.message || "Unable to update password. Please try again." },
-        { status: 400 }
-      );
+      console.warn("[ResetPassword] Provider rejected password update:", updateError.message);
+      return NextResponse.json({ error: "Unable to update password. Please try again." }, { status: 400 });
     }
 
     const response = NextResponse.json({

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { webCatalogStore } from "@/lib/catalog-store";
 import { requireAdminSession } from "@/lib/session";
 
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to clear products" },
+      { success: false, error: publicApiError(error, "Failed to clear products") },
       { status: 500 }
     );
   }

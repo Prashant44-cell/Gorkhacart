@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publicApiError } from "@/lib/api-errors";
-import { getAllOrders, getOrderById, updateOrderStatus, deleteOrder } from "../../orders/orders-store";
+import {
+  getAllOrders,
+  getOrderById,
+  updateOrderStatus,
+  deleteOrder,
+} from "../../orders/orders-store";
 import { commitSoldStock, releaseCancelledStock } from "@gorkhakart/shared";
 import { requireSession } from "@/lib/session";
 import { webCatalogStore } from "@/lib/catalog-store";
+import { updateOrderCashbackStatus } from "@/lib/product-system/offers";
+import {
+  commitVariantWarehouseStock,
+  releaseVariantWarehouseStock,
+} from "@/lib/product-system/warehouses";
+import { trackProductEvent } from "@/lib/product-system/events";
+import { recordAdminAuditLog } from "@/lib/product-system/audit";
 
 // ============================================================
 // Gorkhacart — Admin Orders Management & Fulfilment Endpoint
@@ -13,7 +25,10 @@ export async function GET(request: NextRequest) {
   try {
     const session = requireSession(request, ["admin"]);
     if (!session) {
-      return NextResponse.json({ success: false, error: "Administrator access is required." }, { status: 403 });
+      return NextResponse.json(
+        { success: false, error: "Administrator access is required." },
+        { status: 403 }
+      );
     }
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get("status");
@@ -30,8 +45,8 @@ export async function GET(request: NextRequest) {
       orders = orders.filter(
         (o) =>
           o.orderNumber.toLowerCase().includes(q) ||
-          (o.shippingAddress as any)?.fullName?.toLowerCase()?.includes(q) ||
-          (o.shippingAddress as any)?.phone?.includes(q)
+          (o.shippingAddress as { fullName?: string; phone?: string } | undefined)?.fullName?.toLowerCase()?.includes(q) ||
+          (o.shippingAddress as { fullName?: string; phone?: string } | undefined)?.phone?.includes(q)
       );
     }
 
@@ -40,7 +55,7 @@ export async function GET(request: NextRequest) {
       data: orders,
       count: orders.length,
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json(
       { success: false, error: publicApiError(error, "Failed to fetch orders") },
       { status: 500 }
@@ -50,9 +65,17 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const originHeader = request.headers.get("origin");
+    if (originHeader && originHeader !== request.nextUrl.origin) {
+      return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
+    }
+
     const session = requireSession(request, ["admin"]);
     if (!session) {
-      return NextResponse.json({ success: false, error: "Administrator access is required." }, { status: 403 });
+      return NextResponse.json(
+        { success: false, error: "Administrator access is required." },
+        { status: 403 }
+      );
     }
     const body = await request.json();
     const { orderId, status, trackingNumber, cancellationReason } = body;
@@ -66,10 +89,7 @@ export async function PATCH(request: NextRequest) {
 
     const existing = getOrderById(orderId);
     if (!existing) {
-      return NextResponse.json(
-        { success: false, error: "Order not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Order not found." }, { status: 404 });
     }
 
     const updated = updateOrderStatus(orderId, status, trackingNumber);
@@ -83,7 +103,6 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    // If order was cancelled, release stock back to available inventory
     if (status === "cancelled" && updated.items) {
       for (const item of updated.items) {
         if (item.quantity) {
@@ -96,24 +115,67 @@ export async function PATCH(request: NextRequest) {
               session.id,
               "ADMIN"
             );
+            releaseVariantWarehouseStock({
+              variantId: item.variantId,
+              sku: item.sku,
+              quantity: item.quantity,
+              orderNumber: updated.orderNumber,
+              actorId: session.id,
+              reason: cancellationReason,
+            });
           }
-          webCatalogStore.restoreStock(item.sku || item.id, item.quantity);
+          webCatalogStore.restoreStock(
+            item.productId || item.id || item.sku,
+            item.quantity,
+            item.variantId || item.sku
+          );
         }
+      }
+      if ((updated.cashbackAmountNpr ?? 0) > 0) {
+        updateOrderCashbackStatus(updated.orderNumber, "REJECTED");
       }
     }
 
     if (status === "delivered" && updated.items) {
       for (const item of updated.items) {
-        if (item.sku && item.quantity) commitSoldStock(item.sku, item.quantity, updated.orderNumber, session.id);
+        if (item.sku && item.quantity) {
+          commitSoldStock(item.sku, item.quantity, updated.orderNumber, session.id);
+          commitVariantWarehouseStock({
+            variantId: item.variantId,
+            sku: item.sku,
+            quantity: item.quantity,
+            orderNumber: updated.orderNumber,
+            actorId: session.id,
+          });
+        }
+        trackProductEvent({
+          productId: item.productId || item.id,
+          variantId: item.variantId ?? null,
+          customerId: updated.customerId,
+          sessionId: updated.customerId,
+          eventType: "order_delivered",
+          metadata: { orderNumber: updated.orderNumber },
+        });
+      }
+      if ((updated.cashbackAmountNpr ?? 0) > 0) {
+        updateOrderCashbackStatus(updated.orderNumber, "CREDITED");
       }
     }
+
+    recordAdminAuditLog({
+      actorId: session.id,
+      action: "update_order_status",
+      entityType: "order",
+      entityId: updated.orderNumber,
+      summary: `Order #${updated.orderNumber} transitioned to ${status}`,
+    });
 
     return NextResponse.json({
       success: true,
       data: updated,
       message: `Order #${updated.orderNumber} status updated to ${status}.`,
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json(
       { success: false, error: publicApiError(error, "Failed to update order") },
       { status: 500 }
@@ -123,18 +185,23 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    const originHeader = request.headers.get("origin");
+    if (originHeader && originHeader !== request.nextUrl.origin) {
+      return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
+    }
+
     const session = requireSession(request, ["admin"]);
     if (!session) {
-      return NextResponse.json({ success: false, error: "Administrator access is required." }, { status: 403 });
+      return NextResponse.json(
+        { success: false, error: "Administrator access is required." },
+        { status: 403 }
+      );
     }
     const searchParams = request.nextUrl.searchParams;
     const orderId = searchParams.get("orderId");
 
     if (!orderId) {
-      return NextResponse.json(
-        { success: false, error: "orderId is required." },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "orderId is required." }, { status: 400 });
     }
 
     const removed = deleteOrder(orderId);
@@ -149,7 +216,7 @@ export async function DELETE(request: NextRequest) {
       success: true,
       message: `Order #${orderId} was successfully deleted.`,
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json(
       { success: false, error: publicApiError(error, "Failed to delete order") },
       { status: 500 }

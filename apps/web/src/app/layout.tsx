@@ -8,6 +8,8 @@ import { Footer } from "@/components/footer/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { AuthPortal } from "@/components/AuthPortal";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ThemeBootstrapScript } from "@/components/theme/ThemeBootstrapScript";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://gorkhakart.com";
 
@@ -132,8 +134,9 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <ThemeBootstrapScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -143,9 +146,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
       </head>
-      <body
-        className="antialiased bg-white text-[#263746] min-h-screen flex flex-col font-sans"
-      >
+      <body className="antialiased theme-surface min-h-screen flex flex-col font-sans">
+        <ThemeProvider>
+        <noscript>
+          <div className="bg-surface-warning-soft border-b border-border-default px-4 py-3 text-center text-sm text-text-warning">
+            JavaScript is required for sign-in, cart updates, and checkout. You can still browse the catalog.
+          </div>
+        </noscript>
         <SessionProvider />
         <CartHydrationProvider />
         <StorefrontNavigation />
@@ -160,6 +167,7 @@ export default function RootLayout({
         <AuthPortal />
         <CookieConsentBanner />
         <CommandPalette />
+        </ThemeProvider>
       </body>
     </html>
   );

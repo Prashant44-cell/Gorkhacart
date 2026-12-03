@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import fs from "fs";
 import path from "path";
 import bcrypt from "bcryptjs";
@@ -169,7 +170,7 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to process data deletion request" },
+      { success: false, error: publicApiError(error, "Failed to process data deletion request") },
       { status: 500 }
     );
   }

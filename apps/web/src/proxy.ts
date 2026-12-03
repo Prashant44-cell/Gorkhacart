@@ -4,12 +4,25 @@ import { getEdgeAdminSessionRole } from "@/lib/edge-session";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Enforce HTTPS in production before any authenticated or state-changing request.
+  // Local development remains available over HTTP.
+  if (process.env.NODE_ENV === "production" && request.headers.get("x-forwarded-proto") !== "https") {
+    const secureUrl = request.nextUrl.clone();
+    secureUrl.protocol = "https:";
+    return NextResponse.redirect(secureUrl, 308);
+  }
   if (/(^|\/)\.(?:env|git|gorkhakart_data|aws|codex)(\/|\.|$)/i.test(pathname)) return new NextResponse(null, { status: 404 });
   if (pathname === "/seller" || pathname.startsWith("/seller/") || pathname === "/api/sellers" || pathname.startsWith("/api/sellers/") || pathname.startsWith("/api/admin/sellers")) {
     return new NextResponse(null, { status: 404 });
   }
   if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
       request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const contentLength = Number(request.headers.get("content-length") || "0");
+    if (Number.isFinite(contentLength) && contentLength > 2 * 1024 * 1024) {
+      return NextResponse.json({ error: "Request payload is too large." }, { status: 413 });
+    }
+  }
   if (pathname.startsWith("/api/auth/")) {
     const ip = process.env.TRUST_PROXY === "true" ? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown" : "local";
     const rate = checkRateLimit(`auth:${ip}`, { windowMs: 60000, max: 30 });

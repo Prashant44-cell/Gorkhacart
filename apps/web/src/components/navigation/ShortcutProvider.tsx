@@ -180,26 +180,27 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="shortcuts-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+          style={{ backgroundColor: "var(--surface-overlay)" }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeCheatSheet();
           }}
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl border border-neutral-200">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-surface-elevated text-text-primary shadow-2xl border border-border-default">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4 bg-neutral-50/70">
+            <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4 bg-surface-secondary">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-900">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-warning-soft text-text-warning border border-border-default">
                   <Keyboard className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h2
                     id="shortcuts-dialog-title"
-                    className="text-base font-bold text-neutral-900"
+                    className="text-base font-bold text-text-primary"
                   >
                     Keyboard Shortcuts
                   </h2>
-                  <p className="text-xs font-medium text-amber-900">
+                  <p className="text-xs font-medium text-text-warning">
                     किबोर्ड सर्टकटहरू
                   </p>
                 </div>
@@ -208,10 +209,10 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
               <button
                 type="button"
                 onClick={closeCheatSheet}
-                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors cursor-pointer"
+                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-primary hover:text-text-primary transition-colors cursor-pointer"
                 aria-label="Close keyboard shortcuts dialog"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -221,10 +222,10 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
                 ([category, items]) =>
                   items.length > 0 && (
                     <div key={category} className="space-y-2.5">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                         {category}
                       </h3>
-                      <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-200/80 bg-neutral-50/40">
+                      <div className="divide-y divide-border-subtle rounded-xl border border-border-default bg-surface-secondary">
                         {items.map((item, idx) => {
                           const keys = formatComboKeys(
                             item.combo || item.key || "",
@@ -235,17 +236,17 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
                               key={idx}
                               className="flex items-center justify-between px-4 py-2.5 text-sm"
                             >
-                              <span className="text-neutral-700 font-medium">
+                              <span className="text-text-primary font-medium">
                                 {item.description}
                               </span>
                               <div className="flex items-center gap-1">
                                 {keys.map((k, kIdx) => (
                                   <kbd
                                     key={kIdx}
-                                    className="min-w-6 text-center inline-flex items-center justify-center rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-xs font-semibold text-neutral-800 shadow-2xs font-mono"
+                                    className="min-w-6 text-center inline-flex items-center justify-center rounded-md border border-border-default bg-surface-primary px-2 py-0.5 text-xs font-semibold text-text-primary shadow-2xs font-mono"
                                   >
                                     {k === "⌘" ? (
-                                      <Command className="h-3 w-3 inline" />
+                                      <Command className="h-3 w-3 inline" aria-hidden="true" />
                                     ) : (
                                       k
                                     )}
@@ -262,10 +263,10 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50 px-6 py-3 text-xs text-neutral-500">
+            <div className="flex items-center justify-between border-t border-border-subtle bg-surface-secondary px-6 py-3 text-xs text-text-secondary">
               <span>
                 Tip: Press{" "}
-                <kbd className="rounded border border-neutral-300 bg-white px-1.5 py-0.5 font-mono text-neutral-700 font-semibold shadow-2xs">
+                <kbd className="rounded border border-border-default bg-surface-primary px-1.5 py-0.5 font-mono text-text-primary font-semibold shadow-2xs">
                   ?
                 </kbd>{" "}
                 anytime to display this cheat sheet.
@@ -273,7 +274,7 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
               <button
                 type="button"
                 onClick={closeCheatSheet}
-                className="rounded-lg bg-neutral-200 px-3 py-1 font-medium text-neutral-700 hover:bg-neutral-300 transition-colors cursor-pointer"
+                className="rounded-lg bg-surface-primary border border-border-default px-3 py-1 font-medium text-text-primary hover:bg-surface-elevated transition-colors cursor-pointer"
               >
                 Close / बन्द गर्नुहोस्
               </button>

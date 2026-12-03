@@ -16,15 +16,27 @@ import {
 
 export interface OrderItemRecord {
   id: string;
+  productId?: string;
+  variantId?: string;
   sku: string;
   name: string;
+  variantName?: string;
   category: string;
   sellerId: string;
   quantity: number;
   unitPriceNpr: number;
   unitPriceCents: number;
   taxSnapshot: NepalTaxCalculation;
+  offerSnapshot?: {
+    offerId: string;
+    title: string;
+    offerType: string;
+    paymentMethod: string;
+    instantDiscountNpr: number;
+    cashbackAmountNpr: number;
+  } | null;
   lineGrossNpr: number;
+  lineDiscountNpr?: number;
   lineVatNpr: number;
   lineExciseNpr: number;
   lineTotalNpr: number;
@@ -33,6 +45,7 @@ export interface OrderItemRecord {
 export interface MarketplaceOrder {
   id: string;
   orderNumber: string;
+  idempotencyKey?: string;
   customerId: string;
   customerName: string;
   customerEmail: string;
@@ -42,6 +55,9 @@ export interface MarketplaceOrder {
   totalCents: number;
   totalNpr: number;
   subtotalNpr: number;
+  discountNpr?: number;
+  cashbackAmountNpr?: number;
+  cashbackStatus?: "NONE" | "PENDING" | "VERIFIED" | "REJECTED" | "CREDITED";
   shippingCents: number;
   shippingNpr: number;
   taxCents: number;
@@ -67,7 +83,14 @@ const ordersStore: MarketplaceOrder[] = [];
 const ordersFile = () => path.join(resolveDataDir(), "orders.json");
 function readOrders(): MarketplaceOrder[] {
   if (!fs.existsSync(ordersFile())) return [];
-  const records = JSON.parse(fs.readFileSync(ordersFile(), "utf8"));
+  const raw = fs.readFileSync(ordersFile(), "utf8");
+  if (!raw.trim()) return [];
+  let records: unknown;
+  try {
+    records = JSON.parse(raw);
+  } catch {
+    throw new Error("Order storage is unavailable");
+  }
   if (!Array.isArray(records)) throw new Error("Order storage is unavailable");
   return records.map(o => ({
     ...o,

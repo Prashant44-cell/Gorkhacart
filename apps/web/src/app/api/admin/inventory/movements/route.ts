@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { getInventoryMovements, getAllInventoryBalances } from "@gorkhakart/shared";
 import { requireAdminSession } from "@/lib/session";
 
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to fetch inventory movements" },
+      { success: false, error: publicApiError(error, "Failed to fetch inventory movements") },
       { status: 500 }
     );
   }

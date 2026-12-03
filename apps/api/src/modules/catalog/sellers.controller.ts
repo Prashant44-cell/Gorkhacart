@@ -136,7 +136,7 @@ router.post("/", requireAuth, requireRoles("ADMIN"), (req: Request, res: Respons
   } catch (err: any) {
     res.status(500).json({
       success: false,
-      error: err.message || "Failed to register seller shop.",
+      error: "Failed to register seller shop.",
     });
   }
 });

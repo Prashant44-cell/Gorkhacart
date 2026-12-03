@@ -57,31 +57,31 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="max-w-md mx-auto py-12 px-4 sm:px-6">
-      <div className="rounded-2xl bg-white border border-gray-200 p-6 sm:p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-900">Set New Password</h1>
-        <p className="mt-2 text-xs text-gray-600 leading-relaxed">
+      <div className="rounded-2xl bg-surface-primary border border-border-default p-6 sm:p-8 shadow-sm">
+        <h1 className="text-2xl font-bold text-text-primary">Set New Password</h1>
+        <p className="mt-2 text-xs text-text-secondary leading-relaxed">
           Create a new, strong password for your Gorkhacart customer account.
         </p>
 
         {error && (
-          <p role="alert" className="my-4 p-3 rounded-lg bg-red-50 text-red-800 text-xs border border-red-200">
+          <p role="alert" className="my-4 p-3 rounded-lg bg-surface-danger-soft text-text-danger text-xs border border-border-default">
             {error}
           </p>
         )}
 
         {success ? (
-          <div className="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
-              <CheckCircle2 size={18} />
+          <div className="mt-6 p-4 rounded-xl bg-surface-success-soft border border-border-default text-text-primary space-y-3">
+            <div className="flex items-center gap-2 text-text-success font-bold text-sm">
+              <CheckCircle2 size={18} aria-hidden="true" />
               <span>Password Updated Successfully!</span>
             </div>
-            <p className="text-xs text-emerald-800">
+            <p className="text-xs text-text-secondary">
               Your password has been changed. Redirecting you to the sign-in page...
             </p>
             <div className="pt-2">
               <Link
                 href="/login"
-                className="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-colors"
+                className="inline-block px-4 py-2 bg-accent-success-solid hover:opacity-90 text-white rounded-lg text-xs font-bold transition-opacity"
               >
                 Sign In Now
               </Link>
@@ -90,7 +90,7 @@ export default function ResetPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="new-password" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+              <label htmlFor="new-password" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
                 New Password (minimum 8 characters)
               </label>
               <div className="relative">
@@ -105,14 +105,14 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   maxLength={72}
                   placeholder="Enter new password"
-                  className="auth-input focus:ring-2 focus:ring-sky-500 focus:outline-none focus:border-sky-500 w-full pl-9"
+                  className="auth-input w-full pl-9"
                 />
-                <Lock size={16} className="absolute left-3 top-3 text-gray-400 pointer-events-none" />
+                <Lock size={16} className="absolute left-3 top-3 text-text-muted pointer-events-none" aria-hidden="true" />
               </div>
             </div>
 
             <div>
-              <label htmlFor="confirm-password" className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+              <label htmlFor="confirm-password" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -127,22 +127,22 @@ export default function ResetPasswordPage() {
                   minLength={8}
                   maxLength={72}
                   placeholder="Re-enter new password"
-                  className="auth-input focus:ring-2 focus:ring-sky-500 focus:outline-none focus:border-sky-500 w-full pl-9"
+                  className="auth-input w-full pl-9"
                 />
-                <Lock size={16} className="absolute left-3 top-3 text-gray-400 pointer-events-none" />
+                <Lock size={16} className="absolute left-3 top-3 text-text-muted pointer-events-none" aria-hidden="true" />
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary-orange w-full rounded-lg p-3 font-bold text-sm text-white disabled:opacity-60 focus:ring-2 focus:ring-orange-500 focus:outline-none transition-colors"
+              className="btn-primary-orange w-full rounded-lg p-3 font-bold text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus-ring"
             >
               {loading ? "Updating password…" : "Update Password"}
             </button>
 
-            <div className="p-3 bg-gray-50 rounded-lg flex items-center gap-2 text-[11px] text-gray-500">
-              <ShieldCheck size={16} className="text-sky-600 shrink-0" />
+            <div className="p-3 bg-surface-secondary border border-border-subtle rounded-lg flex items-center gap-2 text-[11px] text-text-secondary">
+              <ShieldCheck size={16} className="text-text-info shrink-0" aria-hidden="true" />
               <span>Password will be securely hashed and updated in Supabase Auth.</span>
             </div>
           </form>

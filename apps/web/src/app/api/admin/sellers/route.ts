@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { getAllSettlements } from "@gorkhakart/shared";
 import { requireAdminSession } from "@/lib/session";
 
@@ -131,7 +132,7 @@ export async function PATCH(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to update seller" },
+      { success: false, error: publicApiError(error, "Failed to update seller") },
       { status: 500 }
     );
   }

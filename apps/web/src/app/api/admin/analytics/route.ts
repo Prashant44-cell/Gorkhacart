@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { getAllOrders, MarketplaceOrder } from "../../orders/orders-store";
 import { webCatalogStore } from "@/lib/catalog-store";
 import { requireAdminSession } from "@/lib/session";
@@ -425,7 +426,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to calculate analytics" },
+      { success: false, error: publicApiError(error, "Failed to calculate analytics") },
       { status: 500 }
     );
   }

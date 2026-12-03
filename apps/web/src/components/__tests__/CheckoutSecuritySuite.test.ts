@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, beforeAll, afterAll, vi } from "vitest";
 import { POST as checkoutPost } from "@/app/api/checkout/orders/route";
 import { PATCH as adminOrdersPatch } from "@/app/api/admin/orders/route";
 import { webCatalogStore } from "@/lib/catalog-store";
@@ -10,6 +10,7 @@ import { resolveDataDir } from "@/lib/data-dir";
 
 const DATA_DIR = resolveDataDir();
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const SETTINGS_FILE = path.join(DATA_DIR, "delivery_settings.json");
 
 // Mock customer session
 vi.mock("@/lib/session", () => ({
@@ -31,6 +32,23 @@ function createCheckoutRequest(body: any): NextRequest {
 }
 
 describe("Checkout Security, Delivery Quotation & Atomic Inventory Suite", () => {
+  let prevSettingsRaw: string | null = null;
+  let prevOrdersRaw: string | null = null;
+
+  beforeAll(() => {
+    try {
+      if (fs.existsSync(SETTINGS_FILE)) prevSettingsRaw = fs.readFileSync(SETTINGS_FILE, "utf-8");
+      if (fs.existsSync(ORDERS_FILE)) prevOrdersRaw = fs.readFileSync(ORDERS_FILE, "utf-8");
+    } catch {}
+  });
+
+  afterAll(() => {
+    try {
+      if (prevSettingsRaw !== null) fs.writeFileSync(SETTINGS_FILE, prevSettingsRaw, "utf-8");
+      if (prevOrdersRaw !== null) fs.writeFileSync(ORDERS_FILE, prevOrdersRaw, "utf-8");
+    } catch {}
+  });
+
   beforeEach(() => {
     webCatalogStore.clearAllProducts();
     try {
@@ -112,9 +130,9 @@ describe("Checkout Security, Delivery Quotation & Atomic Inventory Suite", () =>
     const data1 = await res1.json();
     expect(res1.status).toBe(201);
     expect(data1.data.deliveryFee).toBe(0);
-    expect(data1.data.total).toBe(600 + Math.round(600 * 0.001) + 10 + 0);
+    expect(data1.data.total).toBe(600 + 10 + 0);
 
-    // 2. Order in Pokhara (Gandaki province: Rs. 100 fee with no free threshold)
+    // 2. Order in Pokhara (Gandaki province: base Rs. 100 + 4.5% fuel 4.5 + COD 25 min = 129.5)
     const req2 = createCheckoutRequest({
       items: [{ id: product.id, quantity: 1 }],
       fullName: "Sita Sharma",
@@ -129,8 +147,26 @@ describe("Checkout Security, Delivery Quotation & Atomic Inventory Suite", () =>
     const res2 = await checkoutPost(req2);
     const data2 = await res2.json();
     expect(res2.status).toBe(201);
-    expect(data2.data.deliveryFee).toBe(100);
-    expect(data2.data.total).toBe(600 + Math.round(600 * 0.001) + 10 + 100);
+    expect(data2.data.deliveryFee).toBe(129.5);
+    expect(data2.data.total).toBe(600 + 10 + 129.5);
+
+    // 3. Prepaid order in Pokhara (no COD charge: base 100 + 4.5% fuel = 104.5)
+    const req3 = createCheckoutRequest({
+      items: [{ id: product.id, quantity: 1 }],
+      fullName: "Sita Sharma",
+      phone: "9841000001",
+      province: "Gandaki",
+      city: "Pokhara",
+      district: "Pokhara",
+      address: "Lakeside",
+      paymentMethod: "esewa",
+    });
+
+    const res3 = await checkoutPost(req3);
+    const data3 = await res3.json();
+    expect(res3.status).toBe(201);
+    expect(data3.data.deliveryFee).toBe(104.5);
+    expect(data3.data.total).toBe(600 + 10 + 104.5);
   });
 
   it("atomically deducts stock on order placement and rejects overselling with HTTP 400", async () => {
@@ -267,6 +303,47 @@ describe("Checkout Security, Delivery Quotation & Atomic Inventory Suite", () =>
     expect(item.taxSnapshot).toBeDefined();
     expect(order.deliveryQuoteSnapshot).toBeDefined();
     expect(order.deliveryQuoteSnapshot.zoneName).toBe("Kathmandu Valley Express");
+    expect(order.deliveryQuoteSnapshot.roadDistanceKm).toBe(12);
+
+    // Rate change isolation: even if admin updates Zone 1 rate later, existing order keeps original quote
+    const beforeFee = order.deliveryQuoteSnapshot.deliveryFeeNpr;
+    saveDeliverySettings(
+      {
+        dispatchLocation: {
+          label: "Kathmandu Central Warehouse",
+          province: "Bagmati",
+          district: "Kathmandu",
+          municipality: "Kathmandu Metro",
+          ward: "1",
+          toleStreet: "New Baneshwor",
+          phone: "9800000000",
+          isConfigured: true,
+          updatedAt: new Date().toISOString(),
+        },
+        zones: [
+          {
+            id: "zone-valley",
+            name: "Kathmandu Valley Express",
+            province: "Bagmati",
+            districts: ["Kathmandu", "Lalitpur", "Bhaktapur"],
+            deliveryFeeNpr: 999,
+            estimatedDeliveryDays: "1-2 days",
+            minOrderForFreeDelivery: null,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ],
+        auditLog: [],
+        updatedAt: new Date().toISOString(),
+      },
+      "admin",
+      "update_zone",
+      "Rate bumped after order placed"
+    );
+    const persistedAgain = JSON.parse(fs.readFileSync(ORDERS_FILE, "utf-8"));
+    expect(persistedAgain[0].deliveryQuoteSnapshot.deliveryFeeNpr).toBe(beforeFee);
+    expect(persistedAgain[0].shippingNpr).toBe(beforeFee);
   });
 
   it("restores catalog stock when an order is cancelled by administrator", async () => {

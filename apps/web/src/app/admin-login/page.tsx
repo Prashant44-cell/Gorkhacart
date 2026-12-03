@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F7FD] flex flex-col justify-center items-center px-4 py-12">
+    <div className="min-h-screen bg-surface-page flex flex-col justify-center items-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8">
@@ -53,29 +53,29 @@ export default function AdminLoginPage() {
               />
             </div>
             <div className="flex flex-col text-left">
-              <span className="font-outfit font-extrabold text-2xl md:text-[28px] tracking-tight text-[#263746] leading-none">
-                Gorkha<span className="text-[#F85606]">cart</span>
+              <span className="font-outfit font-extrabold text-2xl md:text-[28px] tracking-tight text-text-primary leading-none">
+                Gorkha<span className="text-text-accent">cart</span>
               </span>
-              <span className="text-[10px] font-bold text-sky-800 tracking-wider uppercase bg-white/90 px-1.5 py-0.5 rounded border border-[#D6EBFF] mt-1 shadow-2xs inline-flex items-center gap-1 w-fit">
-                <span>🇳🇵</span> Admin Portal
+              <span className="text-[11px] font-bold text-text-info tracking-wider uppercase bg-surface-primary px-1.5 py-0.5 rounded border border-border-default mt-1 shadow-2xs inline-flex items-center gap-1 w-fit">
+                <span aria-hidden="true">🇳🇵</span> Admin Portal
               </span>
             </div>
           </Link>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#263746]">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
             Operations Management Console
           </h1>
-          <p className="text-xs text-slate-500 mt-1 flex items-center justify-center gap-1.5">
-            <ShieldAlert size={14} className="text-amber-500" />
+          <p className="text-xs text-text-secondary mt-1 flex items-center justify-center gap-1.5">
+            <ShieldAlert size={14} className="text-text-warning" aria-hidden="true" />
             <span>Authorized Store Operations &amp; Administration Only</span>
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-3xl border border-[#D6EBFF] p-6 sm:p-8 shadow-lg shadow-sky-900/5 space-y-6">
+        <div className="bg-surface-elevated rounded-3xl border border-border-default p-6 sm:p-8 shadow-lg space-y-6">
           {error && (
             <div
               role="alert"
-              className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium text-center"
+              className="p-3.5 rounded-xl bg-surface-danger-soft border border-border-default text-text-danger text-xs font-medium text-center"
             >
               {error}
             </div>
@@ -85,12 +85,12 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5"
               >
                 Administrator Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={17} aria-hidden="true" />
                 <input
                   id="admin-email"
                   type="email"
@@ -99,7 +99,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@gorkhacart.np"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#2997E8] focus:ring-2 focus:ring-[#2997E8]/20 transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-input-background border border-input-border text-text-primary placeholder:text-placeholder-text text-sm focus:outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 transition-all"
                 />
               </div>
             </div>
@@ -107,12 +107,12 @@ export default function AdminLoginPage() {
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5"
+                className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={17} aria-hidden="true" />
                 <input
                   id="admin-password"
                   type="password"
@@ -121,7 +121,7 @@ export default function AdminLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:border-[#2997E8] focus:ring-2 focus:ring-[#2997E8]/20 transition-all"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-input-background border border-input-border text-text-primary placeholder:text-placeholder-text text-sm focus:outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 transition-all"
                 />
               </div>
             </div>
@@ -129,15 +129,15 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 mt-2 rounded-xl bg-[#F85606] hover:bg-[#e04e05] active:bg-[#c94503] disabled:opacity-50 text-white text-sm font-bold transition-all shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 mt-2 rounded-xl btn-primary-orange disabled:opacity-50 text-sm font-bold shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>
-                  <Loader2 className="animate-spin" size={16} /> Authenticating...
+                  <Loader2 className="animate-spin" size={16} aria-hidden="true" /> Authenticating...
                 </>
               ) : (
                 <>
-                  Access Operations Portal <ArrowRight size={16} />
+                  Access Operations Portal <ArrowRight size={16} aria-hidden="true" />
                 </>
               )}
             </button>
@@ -148,7 +148,7 @@ export default function AdminLoginPage() {
         <div className="text-center mt-6">
           <Link
             href="/"
-            className="text-xs font-semibold text-sky-700 hover:text-sky-900 transition-colors inline-flex items-center gap-1"
+            className="text-xs font-semibold text-text-info hover:underline transition-colors inline-flex items-center gap-1"
           >
             ← Return to Gorkhacart Storefront
           </Link>

@@ -39,7 +39,8 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, or server-to-server)
-      if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== "production") {
+      const developmentOrigins = ["http://localhost:3000", "http://127.0.0.1:3000"];
+      if (!origin || allowedOrigins.includes(origin) || (process.env.NODE_ENV !== "production" && developmentOrigins.includes(origin))) {
         callback(null, true);
       } else {
         callback(new Error("CORS policy violation: Access from origin disallowed."));
@@ -66,30 +67,30 @@ app.use("/api", generalLimiter);
 // Health Check — Returns DB + Redis connectivity status
 // ============================================================
 
+const HEALTH_CACHE_MS = 5000;
+let healthCache: { database: boolean; redis: boolean; expiresAt: number } | null = null;
+let healthProbe: Promise<{ database: boolean; redis: boolean }> | null = null;
+
 app.get("/api/health", async (_req, res) => {
-  const checks = {
-    server: true,
-    database: false,
-    redis: false,
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-  };
-
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    checks.database = true;
-  } catch (err) {
-    console.error("[Health] Database check failed:", err);
+  if (!healthCache || healthCache.expiresAt <= Date.now()) {
+    if (!healthProbe) {
+    healthProbe = Promise.all([
+      prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false),
+      isRedisHealthy().catch(() => false),
+    ]).then(([database, redis]) => {
+      healthCache = { database, redis, expiresAt: Date.now() + HEALTH_CACHE_MS };
+      return { database, redis };
+    }).finally(() => { healthProbe = null; });
+    }
   }
-
-  try {
-    checks.redis = await isRedisHealthy();
-  } catch (err) {
-    console.error("[Health] Redis check failed:", err);
-  }
+  const checksResult = healthCache && healthCache.expiresAt > Date.now()
+    ? { database: healthCache.database, redis: healthCache.redis }
+    : await healthProbe;
+  const checks = { server: true, ...checksResult, timestamp: new Date().toISOString(), uptime: process.uptime() };
 
   const isHealthy = checks.database && checks.redis;
 
+  res.set("Cache-Control", "no-store");
   res.status(isHealthy ? 200 : 503).json({
     status: isHealthy ? "healthy" : "degraded",
     checks,
@@ -121,8 +122,10 @@ app.use(errorHandler);
 async function start(): Promise<void> {
   try {
     // Attempt database connection
+    let databaseConnected = false;
     try {
       await prisma.$connect();
+      databaseConnected = true;
       console.log("[DB] PostgreSQL connected");
     } catch (dbErr) {
       console.warn("[DB] PostgreSQL at localhost:5432 not reachable. Server will run in standalone fallback mode.");
@@ -141,11 +144,15 @@ async function start(): Promise<void> {
     }
 
     // Attempt background workers
-    try {
-      startLockExpiryWorker();
-      startReconciliationWorker();
-    } catch (workerErr) {
-      console.warn("[Workers] Background workers paused in fallback mode");
+    if (databaseConnected) {
+      try {
+        startLockExpiryWorker();
+        startReconciliationWorker();
+      } catch (workerErr) {
+        console.warn("[Workers] Background workers paused in fallback mode");
+      }
+    } else {
+      console.warn("[Workers] Background workers disabled until PostgreSQL is reachable.");
     }
 
     // Start HTTP server

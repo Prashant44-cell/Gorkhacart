@@ -103,17 +103,17 @@ export function AdminSidebar({
     const effectiveCollapsed = isMobile ? false : isCollapsed;
 
     return (
-      <div className="flex flex-col h-full bg-white text-slate-800 select-none border-r border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col h-full bg-surface-primary text-text-primary select-none border-r border-border-default shadow-2xs">
         {/* Brand Header */}
         <div
-          className={`flex items-center justify-between border-b border-slate-100 bg-[#EAF5FF]/40 transition-all ${effectiveCollapsed ? "px-2 py-4 justify-center" : "px-4 py-4"
+          className={`flex items-center justify-between border-b border-border-subtle bg-surface-header transition-all ${effectiveCollapsed ? "px-2 py-4 justify-center" : "px-4 py-4"
             }`}
         >
           <Link
             href="/admin"
-            className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-[#0284c7] rounded-xl p-1 transition-transform hover:scale-[1.01]"
+            className="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-focus-ring rounded-xl p-1 transition-transform hover:scale-[1.01]"
           >
-            <div className="relative w-9 h-9 rounded-xl bg-white border border-[#D6EBFF] shadow-xs flex items-center justify-center p-1 shrink-0 overflow-hidden">
+            <div className="relative w-9 h-9 rounded-xl bg-surface-primary border border-border-default shadow-xs flex items-center justify-center p-1 shrink-0 overflow-hidden">
               <Image
                 src="/icon.png"
                 alt="Gorkhacart"
@@ -124,10 +124,10 @@ export function AdminSidebar({
             </div>
             {!effectiveCollapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="font-outfit font-black text-base tracking-tight text-[#263746] leading-none">
-                  Gorkha<span className="text-[#F85606]">cart</span>
+                <span className="font-outfit font-black text-base tracking-tight text-text-primary leading-none">
+                  Gorkha<span className="text-text-accent">cart</span>
                 </span>
-                <span className="text-[10px] font-bold tracking-wider text-[#0284c7] uppercase mt-0.5">
+                <span className="text-[10px] font-bold tracking-wider text-text-info uppercase mt-0.5">
                   Admin Operations 🇳🇵
                 </span>
               </div>
@@ -139,7 +139,7 @@ export function AdminSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#0284c7]"
+              className="p-2 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-secondary transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-focus-ring"
               aria-label="Close admin navigation menu"
             >
               <X size={20} />
@@ -151,7 +151,7 @@ export function AdminSidebar({
         <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-1 scrollbar-thin scrollbar-thumb-slate-200">
           {!effectiveCollapsed && (
             <div className="px-3 pb-2 pt-1">
-              <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+              <p className="text-[10px] font-extrabold text-text-muted uppercase tracking-widest">
                 Operations & Control
               </p>
             </div>
@@ -165,16 +165,16 @@ export function AdminSidebar({
               <div key={item.id} className="relative group">
                 <Link
                   href={item.href}
-                  className={`w-full flex items-center gap-3 rounded-xl transition-all min-h-[44px] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0284c7] ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
+                  className={`w-full flex items-center gap-3 rounded-xl transition-all min-h-[44px] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-focus-ring ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
                     } ${active
-                      ? "bg-[#EAF5FF] text-[#0284c7] font-bold border-l-4 border-[#F85606] shadow-2xs"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      ? "bg-surface-info-soft text-text-info font-bold border-l-4 border-accent-primary shadow-2xs"
+                      : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
                     }`}
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon
                     size={18}
-                    className={`shrink-0 transition-transform ${active ? "text-[#0284c7] scale-105" : "text-slate-400 group-hover:text-slate-700"
+                    className={`shrink-0 transition-transform ${active ? "text-text-info scale-105" : "text-text-muted group-hover:text-text-primary"
                       }`}
                   />
                   {!effectiveCollapsed && (
@@ -183,8 +183,8 @@ export function AdminSidebar({
                   {!effectiveCollapsed && item.badge && (
                     <span
                       className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${active
-                        ? "bg-[#0284c7] text-white shadow-2xs"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        ? "bg-accent-info text-text-inverse shadow-2xs"
+                        : "bg-surface-success-soft text-text-success border border-border-default"
                         }`}
                     >
                       {item.badge}
@@ -196,12 +196,12 @@ export function AdminSidebar({
                 {effectiveCollapsed && (
                   <div
                     role="tooltip"
-                    className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
+                    className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-surface-elevated border border-border-default text-text-primary text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
                   >
                     <div className="flex items-center gap-1.5">
                       <span>{item.label}</span>
                       {item.badge && (
-                        <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-500/30 text-emerald-300 font-bold">
+                        <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-surface-success-soft text-text-success font-bold">
                           {item.badge}
                         </span>
                       )}
@@ -214,21 +214,21 @@ export function AdminSidebar({
         </div>
 
         {/* Footer / Utility Actions */}
-        <div className="p-2.5 border-t border-slate-100 bg-slate-50/60 space-y-1">
+        <div className="p-2.5 border-t border-border-subtle bg-surface-secondary space-y-1">
           {/* Return to Storefront */}
           <div className="relative group">
             <Link
               href="/"
-              className={`w-full flex items-center gap-3 rounded-xl transition-colors min-h-[44px] text-xs font-semibold text-slate-600 hover:bg-white hover:text-[#0284c7] hover:shadow-2xs border border-transparent hover:border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0284c7] ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
+              className={`w-full flex items-center gap-3 rounded-xl transition-colors min-h-[44px] text-xs font-semibold text-text-secondary hover:bg-surface-elevated hover:text-text-info hover:shadow-2xs border border-transparent hover:border-border-default focus-visible:outline-2 focus-visible:outline-focus-ring ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
                 }`}
             >
-              <ExternalLink size={17} className="shrink-0 text-slate-400 group-hover:text-[#0284c7]" />
+              <ExternalLink size={17} className="shrink-0 text-text-muted group-hover:text-text-info" />
               {!effectiveCollapsed && <span className="truncate">Storefront View</span>}
             </Link>
             {effectiveCollapsed && (
               <div
                 role="tooltip"
-                className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
+                className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-surface-elevated border border-border-default text-text-primary text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
               >
                 Storefront View
               </div>
@@ -241,15 +241,15 @@ export function AdminSidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className={`w-full flex items-center gap-3 rounded-xl transition-colors min-h-[44px] text-xs font-semibold text-slate-500 hover:bg-white hover:text-slate-900 hover:shadow-2xs border border-transparent hover:border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0284c7] ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
+                className={`w-full flex items-center gap-3 rounded-xl transition-colors min-h-[44px] text-xs font-semibold text-text-secondary hover:bg-surface-elevated hover:text-text-primary hover:shadow-2xs border border-transparent hover:border-border-default focus-visible:outline-2 focus-visible:outline-focus-ring ${effectiveCollapsed ? "justify-center px-0 py-2.5" : "px-3.5 py-2.5"
                   }`}
                 aria-label={effectiveCollapsed ? "Expand admin sidebar" : "Collapse admin sidebar"}
               >
                 {effectiveCollapsed ? (
-                  <PanelLeft size={18} className="shrink-0 text-slate-500" />
+                  <PanelLeft size={18} className="shrink-0 text-text-secondary" />
                 ) : (
                   <>
-                    <PanelLeftClose size={18} className="shrink-0 text-slate-500" />
+                    <PanelLeftClose size={18} className="shrink-0 text-text-secondary" />
                     <span className="truncate">Collapse Sidebar</span>
                   </>
                 )}
@@ -257,7 +257,7 @@ export function AdminSidebar({
               {effectiveCollapsed && (
                 <div
                   role="tooltip"
-                  className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
+                  className="hidden lg:block absolute left-full ml-3 top-1/2 -translate-y-1/2 py-1.5 px-3 bg-surface-elevated border border-border-default text-text-primary text-xs font-semibold rounded-xl shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50"
                 >
                   Expand Sidebar
                 </div>
@@ -286,7 +286,7 @@ export function AdminSidebar({
       >
         {/* Backdrop Overlay */}
         <div
-          className={`fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0"
+          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0"
             }`}
           onClick={onCloseMobile}
           aria-hidden="true"
@@ -294,7 +294,7 @@ export function AdminSidebar({
 
         {/* Drawer Panel */}
         <div
-          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-2xl transform transition-transform duration-300 ease-out z-50 ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+          className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-surface-primary shadow-2xl transform transition-transform duration-300 ease-out z-50 ${mobileOpen ? "translate-x-0" : "-translate-x-full"
             }`}
           role="dialog"
           aria-modal="true"

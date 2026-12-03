@@ -155,59 +155,59 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   return (
     <div className="container mx-auto px-4 py-6 space-y-6">
       {/* Breadcrumb & Header Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-200 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border-default gap-3">
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1 flex-wrap">
-            <Link href="/" className="hover:text-sky-600">Home</Link>
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary mb-1 flex-wrap">
+            <Link href="/" className="hover:text-text-info">Home</Link>
             <span>/</span>
-            <Link href="/catalog" className="hover:text-sky-600">Catalog</Link>
+            <Link href="/catalog" className="hover:text-text-info">Catalog</Link>
             {selectedCategoryName && (
               <>
                 <span>/</span>
-                <span className="text-gray-800 font-semibold">{selectedCategoryName}</span>
+                <span className="text-text-primary font-semibold">{selectedCategoryName}</span>
               </>
             )}
             {tag === "made-in-nepal" && (
               <>
                 <span>/</span>
-                <span className="text-emerald-700 font-semibold">Made in Nepal 🇳🇵</span>
+                <span className="text-text-success font-semibold">Made in Nepal 🇳🇵</span>
               </>
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-text-primary tracking-tight">
             {query
               ? `Search Results for "${params.q}"`
               : selectedCategoryName || (tag === "made-in-nepal" ? "Authentic Made in Nepal 🇳🇵 Products" : "All Products Catalog")}
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Showing {filtered.length} products with genuine warranties & Cash on Delivery across Nepal
           </p>
         </div>
 
         {/* Sort Controls */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-xs text-gray-500 font-medium">Sort By:</span>
-          <div className="flex gap-1.5">
+          <span className="text-xs text-text-secondary font-medium">Sort By:</span>
+          <div className="flex gap-1.5 flex-wrap">
             <Link
               href={`/catalog?${new URLSearchParams({ ...params, sort: "relevance" }).toString()}`}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                sort === "relevance" ? "bg-sky-500 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+                sort === "relevance" ? "bg-accent-info border-accent-info text-text-inverse shadow-sm" : "bg-surface-primary border-border-default text-text-primary hover:bg-surface-secondary"
               }`}
             >
               Relevance
             </Link>
             <Link
               href={`/catalog?${new URLSearchParams({ ...params, sort: "price-asc" }).toString()}`}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                sort === "price-asc" ? "bg-sky-500 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+                sort === "price-asc" ? "bg-accent-info border-accent-info text-text-inverse shadow-sm" : "bg-surface-primary border-border-default text-text-primary hover:bg-surface-secondary"
               }`}
             >
               Price: Low to High
             </Link>
             <Link
               href={`/catalog?${new URLSearchParams({ ...params, sort: "price-desc" }).toString()}`}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                sort === "price-desc" ? "bg-sky-500 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+                sort === "price-desc" ? "bg-accent-info border-accent-info text-text-inverse shadow-sm" : "bg-surface-primary border-border-default text-text-primary hover:bg-surface-secondary"
               }`}
             >
               Price: High to Low
@@ -219,83 +219,79 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
       {/* Main Catalog Layout: Sidebar + Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Filter Sidebar */}
-        <aside className="lg:col-span-3 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-6">
-          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-            <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-              <SlidersHorizontal size={16} className="text-sky-600" />
+        <aside className="lg:col-span-3 bg-surface-primary p-5 rounded-2xl border border-border-default shadow-2xs space-y-6">
+          <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
+            <h3 className="font-bold text-sm text-text-primary flex items-center gap-2">
+              <SlidersHorizontal size={16} className="text-text-info" aria-hidden="true" />
               <span>Filters</span>
             </h3>
             {(query || categorySlug || tag) && (
               <Link
                 href="/catalog"
-                className="text-xs text-sky-600 hover:underline font-semibold"
+                className="text-xs text-text-info hover:underline font-semibold"
               >
                 Reset All
               </Link>
             )}
           </div>
 
-          {/* Category Filter */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
-              Category
-            </h4>
-            <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
-              <Link
-                href={`/catalog?${new URLSearchParams({ ...params, category: "" }).toString()}`}
-                className={`block px-2.5 py-1.5 rounded text-xs transition-colors ${
-                  !categorySlug ? "bg-sky-50 text-sky-700 font-bold" : "text-gray-600 hover:bg-gray-50"
-                }`}
-              >
-                All Categories ({rawProducts.length})
-              </Link>
-              {dynamicCategories.length === 0 ? (
-                <div className="px-2.5 py-2 text-xs text-gray-500 italic">
-                  Categories will be added here based on added products.
-                </div>
-              ) : (
-                dynamicCategories.map((c) => {
+          {/* Category Filter (Rendered only when added products decide categories) */}
+          {dynamicCategories.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-xs font-semibold text-text-primary uppercase tracking-wider">
+                Category
+              </h4>
+              <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+                <Link
+                  href={`/catalog?${new URLSearchParams({ ...params, category: "" }).toString()}`}
+                  className={`block px-2.5 py-1.5 rounded text-xs transition-colors ${
+                    !categorySlug ? "bg-surface-info-soft text-text-info font-medium" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
+                  }`}
+                >
+                  All Items ({rawProducts.length})
+                </Link>
+                {dynamicCategories.map((c) => {
                   const isSelected = categorySlug === c.slug;
 
                   return (
                     <Link
                       key={c.slug}
                       href={`/catalog?category=${c.slug}`}
-                      className={`block px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
-                        isSelected ? "bg-sky-50 text-sky-700 font-bold" : "text-gray-600 hover:bg-gray-50"
+                      className={`px-2.5 py-1.5 rounded text-xs transition-colors flex items-center justify-between ${
+                        isSelected ? "bg-surface-info-soft text-text-info font-medium" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
                       }`}
                     >
                       <span className="truncate">{c.name}</span>
-                      <span className="text-[10px] text-gray-400">({c.count})</span>
+                      <span className="text-[11px] text-text-muted">({c.count})</span>
                     </Link>
                   );
-                })
-              )}
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Quick Nepali Origin Filter */}
-          <div className="pt-2 border-t border-gray-100">
+          <div className="pt-2 border-t border-border-subtle">
             <Link
               href="/catalog?tag=made-in-nepal"
-              className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold transition-all ${
+              className={`flex items-center justify-between p-2.5 rounded-xl border text-xs font-medium transition-all ${
                 tag === "made-in-nepal"
-                  ? "bg-emerald-50 border-emerald-300 text-emerald-800"
-                  : "bg-gray-50 border-gray-200 text-gray-700 hover:border-emerald-300"
+                  ? "bg-surface-success-soft border-accent-success text-text-success"
+                  : "bg-surface-secondary border-border-default text-text-primary hover:border-accent-success"
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <span>🇳🇵</span> Only Made in Nepal
+                <span aria-hidden="true">🇳🇵</span> Only Made in Nepal
               </span>
-              <span className="text-[10px] bg-white px-1.5 py-0.5 rounded border border-gray-200">
+              <span className="text-[11px] bg-surface-primary text-text-primary px-1.5 py-0.5 rounded border border-border-default">
                 Verified
               </span>
             </Link>
           </div>
 
           {/* Delivery & Payment Badges */}
-          <div className="pt-4 border-t border-gray-100 space-y-2 text-xs text-gray-600">
-            <h4 className="font-bold text-gray-800 text-xs">Customer Protection</h4>
+          <div className="pt-4 border-t border-border-subtle space-y-2 text-xs text-text-secondary">
+            <h4 className="font-semibold text-text-primary text-xs">Customer Protection</h4>
             <p className="text-[11px] leading-relaxed">
               ✓ Cash on Delivery (COD) available<br />
               ✓ 7-Day Hassle-Free Returns<br />
@@ -307,25 +303,25 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
         {/* Right Products Grid */}
         <div className="lg:col-span-9 space-y-4">
           {filtered.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 border border-gray-200 text-center space-y-4 shadow-2xs">
-              <div className="w-16 h-16 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto">
-                <Search size={28} />
+            <div className="bg-surface-primary rounded-3xl p-12 border border-border-default text-center space-y-4 shadow-2xs">
+              <div className="w-16 h-16 rounded-full bg-surface-info-soft text-text-info border border-border-default flex items-center justify-center mx-auto">
+                <Search size={28} aria-hidden="true" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-extrabold text-gray-900 text-lg">
+                <h3 className="font-semibold text-text-primary text-lg">
                   {rawProducts.length === 0 ? "No Products in Marketplace Yet" : "No products found matching your search"}
                 </h3>
-                <p className="text-xs text-gray-500 max-w-md mx-auto">
+                <p className="text-xs text-text-secondary max-w-md mx-auto">
                   {rawProducts.length === 0
-                    ? "The marketplace is clean and ready. Explore categories to discover our products."
-                    : "Try checking your spelling, using more general keywords, or browsing our categories."}
+                    ? "Categories and items will appear here automatically once store administrators add products."
+                    : "Try checking your spelling or using more general search keywords."}
                 </p>
               </div>
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 
                 <Link
                   href="/catalog"
-                  className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-surface-secondary border border-border-default text-text-primary text-xs font-medium hover:bg-surface-elevated transition-colors"
                 >
                   Clear Filters
                 </Link>

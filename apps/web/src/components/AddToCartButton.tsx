@@ -36,13 +36,13 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
         onClick={handleBuyNow}
         disabled={isOutOfStock}
         className={clsx(
-          "flex-1 w-full py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md",
+          "flex-1 w-full py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all",
           isOutOfStock
-            ? "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
-            : "bg-[#F85606] hover:bg-[#e04e05] active:scale-[0.98] text-white shadow-md hover:shadow-lg transition-all"
+            ? "bg-surface-secondary text-text-muted border border-border-default cursor-not-allowed shadow-none"
+            : "btn-primary-orange shadow-md hover:shadow-lg"
         )}
       >
-        <Zap size={18} className="fill-current" />
+        <Zap size={18} className="fill-current" aria-hidden="true" />
         <span>Buy Now</span>
       </button>
 
@@ -53,20 +53,20 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
         className={clsx(
           "flex-1 w-full py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all border",
           isOutOfStock
-            ? "border-gray-200 text-gray-400 cursor-not-allowed"
+            ? "bg-surface-secondary border-border-default text-text-muted cursor-not-allowed"
             : isAdded
-            ? "bg-emerald-50 border-emerald-500 text-emerald-700 active:scale-[0.98]"
-            : "bg-white hover:bg-orange-50 border-[#F85606] text-[#F85606] active:scale-[0.98]"
+              ? "bg-surface-success-soft border-accent-success text-text-success active:scale-[0.98]"
+              : "bg-surface-primary hover:bg-surface-accent-soft border-accent-primary text-text-accent active:scale-[0.98]"
         )}
       >
         {isAdded ? (
           <>
-            <Check size={18} />
+            <Check size={18} aria-hidden="true" />
             <span>Added to Cart!</span>
           </>
         ) : (
           <>
-            <ShoppingCart size={18} />
+            <ShoppingCart size={18} aria-hidden="true" />
             <span>{isOutOfStock ? "Sold Out" : "Add to Cart"}</span>
           </>
         )}

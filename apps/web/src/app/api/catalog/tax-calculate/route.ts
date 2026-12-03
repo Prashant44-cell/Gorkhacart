@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicApiError } from "@/lib/api-errors";
 import { calculateNepalTax } from "@gorkhakart/shared";
 
 export async function POST(request: NextRequest) {
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to calculate tax" },
+      { success: false, error: publicApiError(error, "Failed to calculate tax") },
       { status: 500 }
     );
   }

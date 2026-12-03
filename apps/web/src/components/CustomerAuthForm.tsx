@@ -45,7 +45,7 @@ export function CustomerAuthForm({
       if (result.requiresConfirmation) {
         setInfoMessage(
           result.message ||
-            "Account created! Please check your email inbox to confirm your address before signing in."
+          "Account created! Please check your email inbox to confirm your address before signing in."
         );
         setPassword("");
         return;
@@ -65,22 +65,22 @@ export function CustomerAuthForm({
   }
 
   return (
-    <section className="w-full max-w-md mx-auto rounded-2xl bg-white border border-gray-200 p-6 sm:p-8 shadow-sm">
-      <h1 className="text-2xl font-bold text-gray-900">
+    <section className="w-full max-w-md mx-auto rounded-2xl bg-surface-primary border border-border-default p-6 sm:p-8 shadow-sm">
+      <h1 className="text-2xl font-bold text-text-primary">
         {mode === "login" ? "Sign in to Gorkhacart" : "Create your account"}
       </h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <p className="mt-2 text-sm text-text-secondary">
         Use your email and password to shop and manage your orders.
       </p>
 
       {error && (
-        <p role="alert" className="my-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm border border-red-200">
+        <p role="alert" className="my-4 p-3 rounded-lg bg-surface-danger-soft text-text-danger text-sm border border-border-default">
           {error}
         </p>
       )}
 
       {infoMessage && (
-        <div role="status" className="my-4 p-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm border border-emerald-200">
+        <div role="status" className="my-4 p-3 rounded-lg bg-surface-success-soft text-text-success text-sm border border-border-default">
           <p className="font-semibold">Check your email</p>
           <p className="mt-1 text-xs">{infoMessage}</p>
         </div>
@@ -89,7 +89,7 @@ export function CustomerAuthForm({
       <form onSubmit={submit} className="mt-6 space-y-4">
         {mode === "signup" && (
           <div>
-            <label htmlFor="auth-name" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="auth-name" className="block text-sm font-medium text-text-secondary">
               Full name
             </label>
             <input
@@ -102,13 +102,13 @@ export function CustomerAuthForm({
               required
               minLength={2}
               maxLength={100}
-              className="auth-input focus:ring-2 focus:ring-sky-500 focus:outline-none focus:border-sky-500"
+              className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
             />
           </div>
         )}
 
         <div>
-          <label htmlFor="auth-email" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="auth-email" className="block text-sm font-medium text-text-secondary">
             Email
           </label>
           <input
@@ -120,19 +120,19 @@ export function CustomerAuthForm({
             autoComplete="email"
             required
             maxLength={254}
-            className="auth-input focus:ring-2 focus:ring-sky-500 focus:outline-none focus:border-sky-500"
+            className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="auth-password" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="auth-password" className="block text-sm font-medium text-text-secondary">
               Password
             </label>
             {mode === "login" && (
               <Link
                 href="/forgot-password"
-                className="text-xs text-sky-700 hover:text-sky-900 hover:underline"
+                className="text-xs text-text-info hover:opacity-80 hover:underline"
               >
                 Forgot password?
               </Link>
@@ -148,27 +148,27 @@ export function CustomerAuthForm({
             required
             minLength={mode === "signup" ? 8 : 1}
             maxLength={72}
-            className="auth-input focus:ring-2 focus:ring-sky-500 focus:outline-none focus:border-sky-500"
+            className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
         </div>
 
         {mode === "signup" && (
-          <div className="flex items-start gap-2 text-sm text-gray-700">
+          <div className="flex items-start gap-2 text-sm text-text-secondary">
             <input
               id="auth-terms"
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
               required
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-2 focus:ring-sky-500"
+              className="mt-1 h-4 w-4 rounded border-input-border bg-input-background text-text-info focus:ring-2 focus:ring-focus-ring"
             />
             <label htmlFor="auth-terms">
               I agree to the{" "}
-              <Link href="/terms" className="underline hover:text-sky-800">
+              <Link href="/terms" className="underline text-text-info hover:opacity-85">
                 Terms
               </Link>{" "}
               and{" "}
-              <Link href="/privacy" className="underline hover:text-sky-800">
+              <Link href="/privacy" className="underline text-text-info hover:opacity-85">
                 Privacy Policy
               </Link>
               .
@@ -178,7 +178,7 @@ export function CustomerAuthForm({
 
         <button
           disabled={loading}
-          className="btn-primary-orange w-full rounded-lg p-3 font-semibold disabled:opacity-60 focus:ring-2 focus:ring-orange-500 focus:outline-none"
+          className="btn-primary-orange w-full rounded-lg p-3 font-semibold disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-focus-ring"
         >
           {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
         </button>
@@ -186,7 +186,7 @@ export function CustomerAuthForm({
 
       <button
         type="button"
-        className="mt-5 text-sm text-sky-800 underline hover:text-sky-950 transition-colors focus:ring-2 focus:ring-sky-500 focus:outline-none rounded"
+        className="mt-5 text-sm text-text-info underline hover:opacity-85 transition-opacity focus-visible:outline-2 focus-visible:outline-focus-ring rounded"
         onClick={() => {
           setMode(mode === "login" ? "signup" : "login");
           setError("");

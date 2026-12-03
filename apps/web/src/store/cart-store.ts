@@ -1,10 +1,30 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { Product } from "@gorkhakart/shared";
+import { Product, ProductVariant } from "@gorkhakart/shared";
 
 export interface CartItem {
   product: Product;
+  variantId?: string;
+  sku?: string;
+  selectedVariant?: ProductVariant;
   quantity: number;
+}
+
+export function getCartLineKey(item: Pick<CartItem, "product" | "variantId">): string {
+  return `${item.product.id}::${item.variantId || "default"}`;
+}
+
+export function getCartLineUnitPrice(item: CartItem): number {
+  return Number(item?.selectedVariant?.price ?? item?.product?.basePrice) || 0;
+}
+
+/** A cart snapshot can outlive a product's catalog availability. */
+export function isCartItemUnavailable(item: CartItem): boolean {
+  if (!item?.product?.isActive) return true;
+  if (item.selectedVariant) {
+    return item.selectedVariant.isActive === false || Number(item.selectedVariant.stock) <= 0;
+  }
+  return Number(item.product.totalStock) <= 0;
 }
 
 export interface CartTotals {
@@ -17,7 +37,7 @@ export interface CartTotals {
 export function calculateCartTotals(items: CartItem[] = []): CartTotals {
   const safeItems = Array.isArray(items) ? items : [];
   const subtotal = safeItems.reduce(
-    (sum, item) => sum + (Number(item?.product?.basePrice) || 0) * (Number(item?.quantity) || 1),
+    (sum, item) => sum + getCartLineUnitPrice(item) * (Number(item?.quantity) || 1),
     0
   );
   const totalQuantity = safeItems.reduce(
@@ -44,9 +64,9 @@ interface CartState {
   isRestoring: boolean;
   activeUserId: string | null;
 
-  addItem: (product: Product, quantity?: number) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addItem: (product: Product, quantity?: number, variant?: ProductVariant | null) => void;
+  removeItem: (productIdOrKey: string, variantId?: string) => void;
+  updateQuantity: (productIdOrKey: string, quantity: number, variantId?: string) => void;
   clearCart: () => void;
   getTotal: () => number;
   toggleDrawer: (open?: boolean) => void;
@@ -54,6 +74,14 @@ interface CartState {
 
   hydrateCart: (userId?: string | null) => void;
   switchUserCart: (newUserId: string | null) => void;
+}
+
+function matchesLine(item: CartItem, productIdOrKey: string, variantId?: string): boolean {
+  if (getCartLineKey(item) === productIdOrKey) return true;
+  if (variantId !== undefined) {
+    return item.product.id === productIdOrKey && (item.variantId || "") === variantId;
+  }
+  return item.product.id === productIdOrKey;
 }
 
 export const useCartStore = create<CartState>()(
@@ -66,20 +94,35 @@ export const useCartStore = create<CartState>()(
       isRestoring: true,
       activeUserId: null,
 
-      addItem: (product, quantity = 1) => {
+      addItem: (product, quantity = 1, variant = null) => {
         set((state) => {
+          const resolvedVariantId = variant?.id || undefined;
+          const resolvedSku = variant?.sku || product.sku;
           const existingItem = state.items.find(
-            (item) => item.product.id === product.id
+            (item) =>
+              item.product.id === product.id &&
+              (item.variantId || undefined) === resolvedVariantId
           );
+
           let newItems: CartItem[];
           if (existingItem) {
             newItems = state.items.map((item) =>
-              item.product.id === product.id
+              item.product.id === product.id &&
+              (item.variantId || undefined) === resolvedVariantId
                 ? { ...item, quantity: item.quantity + quantity }
                 : item
             );
           } else {
-            newItems = [...state.items, { product, quantity }];
+            newItems = [
+              ...state.items,
+              {
+                product,
+                variantId: resolvedVariantId,
+                sku: resolvedSku,
+                selectedVariant: variant ?? undefined,
+                quantity,
+              },
+            ];
           }
 
           if (typeof window !== "undefined") {
@@ -95,9 +138,11 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      removeItem: (productId) => {
+      removeItem: (productIdOrKey, variantId) => {
         set((state) => {
-          const newItems = state.items.filter((item) => item.product.id !== productId);
+          const newItems = state.items.filter(
+            (item) => !matchesLine(item, productIdOrKey, variantId)
+          );
           if (typeof window !== "undefined") {
             try {
               localStorage.setItem(
@@ -110,14 +155,14 @@ export const useCartStore = create<CartState>()(
         });
       },
 
-      updateQuantity: (productId, quantity) => {
+      updateQuantity: (productIdOrKey, quantity, variantId) => {
         if (quantity <= 0) {
-          get().removeItem(productId);
+          get().removeItem(productIdOrKey, variantId);
           return;
         }
         set((state) => {
           const newItems = state.items.map((item) =>
-            item.product.id === productId ? { ...item, quantity } : item
+            matchesLine(item, productIdOrKey, variantId) ? { ...item, quantity } : item
           );
           if (typeof window !== "undefined") {
             try {
@@ -169,7 +214,6 @@ export const useCartStore = create<CartState>()(
               storedData = { items: parsed.items };
             }
           } else if (!localStorage.getItem("gorkhakart-cart-migrated")) {
-            // Legacy key fallback migration (run once)
             const legacyRaw = localStorage.getItem("gorkhakart-cart");
             if (legacyRaw) {
               const parsed = JSON.parse(legacyRaw);
@@ -197,7 +241,6 @@ export const useCartStore = create<CartState>()(
         const currentUserId = get().activeUserId;
         const currentItems = get().items;
 
-        // Persist current in-memory cart to current slot
         if (get().hasHydrated) {
           const currentKey = getCartStorageKey(currentUserId);
           try {
@@ -205,7 +248,6 @@ export const useCartStore = create<CartState>()(
           } catch {}
         }
 
-        // Switching from guest to logged-in user: merge guest items non-destructively
         if (!currentUserId && newUserId) {
           const userKey = getCartStorageKey(newUserId);
           let userItems: CartItem[] = [];
@@ -221,7 +263,11 @@ export const useCartStore = create<CartState>()(
 
           const merged = [...userItems];
           for (const gItem of currentItems) {
-            const idx = merged.findIndex((m) => m.product.id === gItem.product.id);
+            const idx = merged.findIndex(
+              (m) =>
+                m.product.id === gItem.product.id &&
+                (m.variantId || undefined) === (gItem.variantId || undefined)
+            );
             if (idx >= 0) {
               merged[idx] = {
                 ...merged[idx],
@@ -232,7 +278,6 @@ export const useCartStore = create<CartState>()(
             }
           }
 
-          // Clear guest slot and save merged to user slot
           try {
             localStorage.removeItem(getCartStorageKey(null));
             localStorage.setItem(userKey, JSON.stringify({ items: merged }));
@@ -248,13 +293,12 @@ export const useCartStore = create<CartState>()(
           return;
         }
 
-        // Switching user account or logging out: hydrate target user slot
         get().hydrateCart(newUserId);
       },
     }),
     {
       name: "gorkhakart-cart",
-      skipHydration: true, // Prevents automatic synchronous hydration before React mounts
+      skipHydration: true,
       partialize: (state) => ({ items: state.items }),
     }
   )

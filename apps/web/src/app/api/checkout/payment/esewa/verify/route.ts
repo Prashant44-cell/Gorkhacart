@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyEsewaCallback, ESEWA_CONFIG, commitSoldStock } from "@gorkhakart/shared";
-import { getOrderById, updateOrderStatus, getAllOrders } from "@/app/api/orders/orders-store";
+import { getOrderById, getAllOrders } from "@/app/api/orders/orders-store";
 import { requireSession } from "@/lib/session";
 import { publicApiError } from "@/lib/api-errors";
+import { updateOrderCashbackStatus } from "@/lib/product-system/offers";
+import { commitVariantWarehouseStock } from "@/lib/product-system/warehouses";
 import fs from "fs";
 import path from "path";
 import { resolveDataDir } from "@/lib/data-dir";
@@ -31,6 +33,11 @@ function recordProcessedPayment(refId: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    const originHeader = request.headers.get("origin");
+    if (originHeader && originHeader !== request.nextUrl.origin) {
+      return NextResponse.json({ success: false, error: "Invalid request origin." }, { status: 403 });
+    }
+
     const session = requireSession(request, ["customer"]);
     if (!session) {
       return NextResponse.json({ success: false, error: "Authentication required." }, { status: 401 });
@@ -65,7 +72,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Extract original orderNumber from transaction_uuid (format: "GK-uuid-timestamp")
     const orderNumber = transaction_uuid.replace(/-\d+$/, "");
     const order = getOrderById(orderNumber);
 
@@ -73,12 +79,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Referenced order not found." }, { status: 404 });
     }
 
-    // Customer Isolation check
     if (order.customerId !== session.id) {
       return NextResponse.json({ success: false, error: "Unauthorized access to order." }, { status: 403 });
     }
 
-    // Idempotency check: prevent duplicate confirmation or double credit
     const idempotencyKey = `esewa-${ref_id || transaction_uuid}`;
     const processed = getProcessedPayments();
     if (processed.has(idempotencyKey) || order.paymentStatus === "PAID") {
@@ -89,7 +93,6 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Amount match validation: ensure paid amount exactly matches calculated grand total
     const parsedAmount = parseFloat(total_amount.replace(/,/g, ""));
     if (Math.abs(parsedAmount - Number(order.totalNpr)) > 0.01) {
       return NextResponse.json(
@@ -98,24 +101,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Confirm order state
     order.status = "confirmed";
     order.paymentStatus = "PAID";
     order.updatedAt = new Date().toISOString();
 
-    // Commit inventory permanently in ledger
+    if ((order.cashbackAmountNpr ?? 0) > 0) {
+      order.cashbackStatus = "VERIFIED";
+      updateOrderCashbackStatus(order.orderNumber, "VERIFIED", ref_id);
+    }
+
     if (order.items && Array.isArray(order.items)) {
       for (const item of order.items) {
         if (item.sku && item.quantity) {
           commitSoldStock(item.sku, item.quantity, order.orderNumber, session.id);
+          commitVariantWarehouseStock({
+            variantId: item.variantId,
+            sku: item.sku,
+            quantity: item.quantity,
+            orderNumber: order.orderNumber,
+            actorId: session.id,
+          });
         }
       }
     }
 
-    // Record idempotency token
     recordProcessedPayment(idempotencyKey);
 
-    // Save updated order
     const all = getAllOrders();
     const idx = all.findIndex((o) => o.id === order.id || o.orderNumber === order.orderNumber);
     if (idx !== -1) {
@@ -131,10 +142,11 @@ export async function POST(request: NextRequest) {
         orderNumber: order.orderNumber,
         status: order.status,
         paymentStatus: order.paymentStatus,
+        cashbackStatus: order.cashbackStatus,
         transactionRef: ref_id,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     return NextResponse.json(
       { success: false, error: publicApiError(error, "Payment verification failed.") },
       { status: 500 }
