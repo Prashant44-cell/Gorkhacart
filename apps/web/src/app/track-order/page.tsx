@@ -15,6 +15,8 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
+import { FloatingInput } from "@/components/ui/FloatingInput";
+import { TextScramble } from "@/components/ui/TextScramble";
 
 export default function TrackOrderPage() {
   const { user, toggleAuthPortal } = useAuthStore();
@@ -89,25 +91,23 @@ export default function TrackOrderPage() {
       <div className="bg-surface-primary p-6 rounded-2xl border border-border-default shadow-xs max-w-2xl mx-auto">
         <form onSubmit={handleTrack} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-6">
-            <label className="block text-xs font-bold text-text-secondary mb-1">Order Tracking ID *</label>
-            <input
+            <FloatingInput
               type="text"
+              label="Order Tracking ID *"
               required
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
               placeholder="e.g. GK-89412"
-              className="w-full p-2.5 bg-input-background border border-input-border rounded-lg text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring"
             />
           </div>
           <div className="sm:col-span-6">
-            <label className="block text-xs font-bold text-text-secondary mb-1">Registered Phone (Nepal) *</label>
-            <input
+            <FloatingInput
               type="tel"
+              label="Registered Phone (Nepal) *"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="98XXXXXXXX"
-              className="w-full p-2.5 bg-input-background border border-input-border rounded-lg text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring"
             />
           </div>
           <div className="sm:col-span-12 pt-2">
@@ -129,7 +129,9 @@ export default function TrackOrderPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-border-default gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-text-primary">Order #{order.orderNumber}</span>
+                <span className="text-lg font-bold text-text-primary">
+                  Order <TextScramble prefix="#" text={order.orderNumber} />
+                </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-warning-soft text-text-warning border border-border-default">
                   {order.status.replace(/_/g, " ")}
                 </span>

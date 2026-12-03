@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Loader2, ShoppingBag, ArrowRight } from "lucide-react";
+import { TextScramble } from "@/components/ui/TextScramble";
 
 function EsewaCallbackContent() {
   const searchParams = useSearchParams();
@@ -67,7 +68,7 @@ function EsewaCallbackContent() {
             </div>
             <h1 className="text-2xl font-black text-text-primary">Payment Successful!</h1>
             <p className="text-xs text-text-secondary">
-              Your payment has been securely confirmed. Order #{orderNumber} is now being prepared for doorstep courier dispatch.
+              Your payment has been securely confirmed. Order <TextScramble prefix="#" text={orderNumber} className="font-mono font-bold text-text-primary" /> is now being prepared for doorstep courier dispatch.
             </p>
             <div className="pt-4 flex flex-col gap-2">
               <Link

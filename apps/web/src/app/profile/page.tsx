@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useAuthStore } from "../../store/authStore";
 import { useCartStore } from "../../store/cart-store";
 import { useRouter } from "next/navigation";
+import { TextScramble } from "@/components/ui/TextScramble";
 import {
   Package,
   MapPin,
@@ -944,7 +945,12 @@ export default function ProfilePage() {
                     <div className="flex flex-wrap justify-between items-start gap-4 mb-4 pb-3 border-b border-border-subtle">
                       <div>
                         <div className="text-xs text-text-secondary mb-1">
-                          Order <span className="font-mono font-bold text-text-primary">#{order.orderNumber}</span>
+                          Order{" "}
+                          <TextScramble
+                            prefix="#"
+                            text={order.orderNumber}
+                            className="font-mono font-bold text-text-primary"
+                          />
                         </div>
                         <div className="text-xs text-text-secondary">
                           Placed on: {new Date(order.createdAt).toLocaleDateString("en-US", {
@@ -1456,7 +1462,11 @@ export default function ProfilePage() {
             <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
               <div>
                 <h3 id="order-details-title" className="text-base font-bold text-text-primary">
-                  Order Details: <span className="font-mono text-text-info">{selectedOrderDetails.orderNumber}</span>
+                  Order Details:{" "}
+                  <TextScramble
+                    text={selectedOrderDetails.orderNumber}
+                    className="font-mono text-text-info"
+                  />
                 </h3>
                 <p className="text-xs text-text-secondary">
                   Placed on {new Date(selectedOrderDetails.createdAt).toLocaleString()}

@@ -42,6 +42,8 @@ import type {
 import { ProductImage } from "@/components/ProductImage";
 import { useCartStore } from "@/store/cart-store";
 import { NEPAL_77_DISTRICTS } from "@/lib/delivery-geography";
+import { FloatingInput } from "@/components/ui/FloatingInput";
+import { MorphingButton } from "@/components/ui/MorphingButton";
 
 interface DeliveryCareSummary {
   deliveryEligible: boolean;
@@ -963,6 +965,37 @@ export function ProductDetailInteractive({
                 </button>
               </div>
 
+              {isOutOfStock && (
+                <div className="pt-1 flex flex-wrap items-center gap-2">
+                  <MorphingButton
+                    buttonText="Notify Me"
+                    inputType="email"
+                    placeholder="Enter email for restock alert..."
+                    submitLabel="Notify"
+                    variant="primary"
+                    successMessage="You'll be notified when this item is back in stock!"
+                    onSubmit={(notifyEmail) => {
+                      try {
+                        const existing = JSON.parse(
+                          localStorage.getItem("gk_restock_notify") || "[]"
+                        ) as Array<{ productId: string; email: string; createdAt: string }>;
+                        existing.unshift({
+                          productId: product.id,
+                          email: notifyEmail,
+                          createdAt: new Date().toISOString(),
+                        });
+                        localStorage.setItem(
+                          "gk_restock_notify",
+                          JSON.stringify(existing.slice(0, 50))
+                        );
+                      } catch {
+                        // ignore storage errors
+                      }
+                    }}
+                  />
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
@@ -1179,18 +1212,14 @@ export function ProductDetailInteractive({
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-text-secondary block mb-1">
-                        Municipality / Area
-                      </label>
-                      <input
-                        type="text"
-                        value={quoteMunicipality}
-                        onChange={(e) => setQuoteMunicipality(e.target.value)}
-                        placeholder="e.g. Baneshwor"
-                        className="w-full px-2.5 py-2 rounded-lg border border-border-default bg-surface-primary text-xs text-text-primary"
-                      />
-                    </div>
+                    <FloatingInput
+                      type="text"
+                      label="Municipality / Area"
+                      value={quoteMunicipality}
+                      onChange={(e) => setQuoteMunicipality(e.target.value)}
+                      placeholder="e.g. Baneshwor"
+                      className="text-xs bg-surface-primary"
+                    />
                   </div>
                   <button
                     type="submit"
@@ -1532,18 +1561,16 @@ export function ProductDetailInteractive({
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-text-primary block mb-1">
-                      Review Title
-                    </label>
-                    <input
+                    <FloatingInput
                       type="text"
+                      label="Review Title"
                       required
                       minLength={2}
                       maxLength={140}
                       value={reviewTitleInput}
                       onChange={(e) => setReviewTitleInput(e.target.value)}
                       placeholder="Summarize your experience"
-                      className="w-full px-3 py-2 rounded-lg border border-border-default bg-surface-primary text-xs text-text-primary"
+                      className="text-xs bg-surface-primary"
                     />
                   </div>
                 </div>
@@ -1563,30 +1590,22 @@ export function ProductDetailInteractive({
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-bold text-text-primary block mb-1">
-                      Optional Photo URL (HTTPS)
-                    </label>
-                    <input
-                      type="url"
-                      value={reviewMediaUrlInput}
-                      onChange={(e) => setReviewMediaUrlInput(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full px-3 py-2 rounded-lg border border-border-default bg-surface-primary text-xs text-text-primary"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-text-primary block mb-1">
-                      Photo Description (Alt Text)
-                    </label>
-                    <input
-                      type="text"
-                      value={reviewMediaAltInput}
-                      onChange={(e) => setReviewMediaAltInput(e.target.value)}
-                      placeholder="Product photo on desk"
-                      className="w-full px-3 py-2 rounded-lg border border-border-default bg-surface-primary text-xs text-text-primary"
-                    />
-                  </div>
+                  <FloatingInput
+                    type="url"
+                    label="Optional Photo URL (HTTPS)"
+                    value={reviewMediaUrlInput}
+                    onChange={(e) => setReviewMediaUrlInput(e.target.value)}
+                    placeholder="https://..."
+                    className="text-xs bg-surface-primary"
+                  />
+                  <FloatingInput
+                    type="text"
+                    label="Photo Description (Alt Text)"
+                    value={reviewMediaAltInput}
+                    onChange={(e) => setReviewMediaAltInput(e.target.value)}
+                    placeholder="Product photo on desk"
+                    className="text-xs bg-surface-primary"
+                  />
                 </div>
                 <button
                   type="submit"

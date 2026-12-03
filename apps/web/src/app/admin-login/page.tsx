@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useAdminAuthStore } from "@/store/adminAuthStore";
-import { Lock, Mail, ShieldAlert, ArrowRight, Loader2, KeyRound } from "lucide-react";
+import { Mail, ShieldAlert, ArrowRight, Loader2, KeyRound } from "lucide-react";
+import { FloatingInput } from "@/components/ui/FloatingInput";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
@@ -82,49 +83,29 @@ export default function AdminLoginPage() {
           )}
 
           <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Administrator Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={17} aria-hidden="true" />
-                <input
-                  id="admin-email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@gorkhacart.np"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-input-background border border-input-border text-text-primary placeholder:text-placeholder-text text-sm focus:outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 transition-all"
-                />
-              </div>
-            </div>
+            <FloatingInput
+              id="admin-email"
+              type="email"
+              label="Administrator Email"
+              leadingIcon={<Mail size={17} />}
+              required
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@gorkhacart.np"
+            />
 
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" size={17} aria-hidden="true" />
-                <input
-                  id="admin-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-input-background border border-input-border text-text-primary placeholder:text-placeholder-text text-sm focus:outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/25 transition-all"
-                />
-              </div>
-            </div>
+            <FloatingInput
+              id="admin-password"
+              type="password"
+              label="Password"
+              leadingIcon={<KeyRound size={17} />}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+            />
 
             <button
               type="submit"

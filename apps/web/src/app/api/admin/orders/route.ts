@@ -16,6 +16,16 @@ import {
 } from "@/lib/product-system/warehouses";
 import { trackProductEvent } from "@/lib/product-system/events";
 import { recordAdminAuditLog } from "@/lib/product-system/audit";
+import {
+  dispatchWhatsAppOrderNotification,
+  getAdminWhatsAppSettings,
+  type WhatsAppDispatchResult,
+} from "@/lib/admin-whatsapp-server";
+import {
+  buildWhatsAppWebUrl,
+  formatOrderWhatsAppMessage,
+  formatWhatsAppDisplayNumber,
+} from "@/lib/whatsapp-message";
 
 // ============================================================
 // Gorkhacart — Admin Orders Management & Fulfilment Endpoint
@@ -170,9 +180,42 @@ export async function PATCH(request: NextRequest) {
       summary: `Order #${updated.orderNumber} transitioned to ${status}`,
     });
 
+    let whatsapp: WhatsAppDispatchResult | null = null;
+    try {
+      const waSettings = getAdminWhatsAppSettings();
+      if (waSettings.whatsappNumber) {
+        const eventLabel = `Status changed: ${existing.status} -> ${status}`;
+        if (waSettings.enabled && waSettings.autoSendOnTransition) {
+          whatsapp = await dispatchWhatsAppOrderNotification({
+            order: updated,
+            eventType: "status_transition",
+            eventLabel,
+            dedupeKey: `transition:${updated.id}:${status}:${updated.updatedAt}`,
+          });
+        } else {
+          const messageText = formatOrderWhatsAppMessage(updated, {
+            eventLabel,
+            includeBreakdown: waSettings.includeBreakdown,
+          });
+          whatsapp = {
+            attempted: false,
+            dispatched: false,
+            mode: waSettings.provider,
+            whatsappNumber: waSettings.whatsappNumber,
+            formattedNumber: formatWhatsAppDisplayNumber(waSettings.whatsappNumber),
+            messageText,
+            waMeUrl: buildWhatsAppWebUrl(waSettings.whatsappNumber, messageText),
+          };
+        }
+      }
+    } catch {
+      // Never block order status transition if WhatsApp notification fails
+    }
+
     return NextResponse.json({
       success: true,
       data: updated,
+      whatsapp,
       message: `Order #${updated.orderNumber} status updated to ${status}.`,
     });
   } catch (error) {

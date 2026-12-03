@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import { FloatingInput } from "@/components/ui/FloatingInput";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -79,25 +80,18 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="recovery-email" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                Account Email Address
-              </label>
-              <div className="relative">
-                <input
-                  id="recovery-email"
-                  name="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  required
-                  placeholder="your.email@example.com"
-                  className="auth-input w-full pl-9"
-                />
-                <Mail size={16} className="absolute left-3 top-3 text-text-muted pointer-events-none" aria-hidden="true" />
-              </div>
-            </div>
+            <FloatingInput
+              id="recovery-email"
+              name="email"
+              type="email"
+              label="Account Email Address"
+              leadingIcon={<Mail size={16} />}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              placeholder="your.email@example.com"
+            />
 
             <button
               type="submit"

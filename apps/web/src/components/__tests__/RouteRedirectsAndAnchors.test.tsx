@@ -233,22 +233,27 @@ describe("404 Error Remediation, Link Routing & Cart Suite", () => {
   });
 
   describe("4. Footer & Navigation Links Integrity", () => {
-    it("renders Footer with /refunds link, clean tel URI, and 5-column directory", () => {
+    it("renders blended 3-column Gorkhacart Footer with /refunds, /catalog, /profile, and policy links", () => {
       const { container } = render(<Footer />);
 
-      // Verify link to /refunds instead of broken #returns
-      const refundLinks = container.querySelectorAll('a[href="/refunds"]');
-      expect(refundLinks.length).toBeGreaterThanOrEqual(2);
+      // Verify all 3 columns and key destination links
+      expect(container.textContent).toContain("Customer Care");
+      expect(container.textContent).toContain("Explore Gorkhacart");
+      expect(container.textContent).toContain("Policies & Accessibility");
+      expect(container.textContent).toContain("Cash on Delivery");
+      expect(container.textContent).toContain("Delivery availability and charges confirmed at checkout");
 
-      // Verify telephone protocol without leading space
-      const telLink = container.querySelector('a[href="tel:+9779828303038"]');
-      expect(telLink).not.toBeNull();
-      expect(telLink?.textContent).toContain("+9779828303038");
-
-      // Verify Partner With Us column (Column 2) restored
-      expect(container.textContent).toContain("Partner With Us");
-      expect(container.querySelector('a[href="/about#corporate"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/help"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/track-order"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/refunds"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/about"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/catalog"]')).not.toBeNull();
       expect(container.querySelector('a[href="/catalog?tag=made-in-nepal"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/profile"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/terms"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/privacy"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/cookies"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/accessibility"]')).not.toBeNull();
     });
 
     it("renders TopUtilityBar with /refunds link", () => {

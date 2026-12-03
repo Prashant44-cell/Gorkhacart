@@ -80,7 +80,7 @@ export default function HelpCenterPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search help topics (e.g. returns, payment, delivery in Pokhara)..."
-              className="w-full py-3 pl-12 pr-4 text-xs sm:text-sm bg-transparent text-text-primary placeholder:text-placeholder-text focus:outline-none border-none"
+              className="no-floating-input w-full py-3 pl-12 pr-4 text-xs sm:text-sm bg-transparent text-text-primary placeholder:text-placeholder-text focus:outline-none border-none"
             />
           </div>
         </div>

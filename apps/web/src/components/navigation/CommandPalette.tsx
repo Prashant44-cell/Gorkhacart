@@ -490,7 +490,7 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command, search catalog, or navigate pages..."
-            className="w-full bg-transparent text-sm text-text-primary placeholder:text-placeholder-text focus:outline-none border-none"
+            className="no-floating-input w-full bg-transparent text-sm text-text-primary placeholder:text-placeholder-text focus:outline-none border-none"
             aria-label="Search commands"
           />
           {query && (

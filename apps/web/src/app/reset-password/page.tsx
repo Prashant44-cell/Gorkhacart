@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
+import { FloatingInput } from "@/components/ui/FloatingInput";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -89,49 +90,35 @@ export default function ResetPasswordPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="new-password" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                New Password (minimum 8 characters)
-              </label>
-              <div className="relative">
-                <input
-                  id="new-password"
-                  name="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  maxLength={72}
-                  placeholder="Enter new password"
-                  className="auth-input w-full pl-9"
-                />
-                <Lock size={16} className="absolute left-3 top-3 text-text-muted pointer-events-none" aria-hidden="true" />
-              </div>
-            </div>
+            <FloatingInput
+              id="new-password"
+              name="password"
+              type="password"
+              label="New Password (minimum 8 characters)"
+              leadingIcon={<Lock size={16} />}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              maxLength={72}
+              placeholder="Enter new password"
+            />
 
-            <div>
-              <label htmlFor="confirm-password" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                Confirm New Password
-              </label>
-              <div className="relative">
-                <input
-                  id="confirm-password"
-                  name="confirmPassword"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  maxLength={72}
-                  placeholder="Re-enter new password"
-                  className="auth-input w-full pl-9"
-                />
-                <Lock size={16} className="absolute left-3 top-3 text-text-muted pointer-events-none" aria-hidden="true" />
-              </div>
-            </div>
+            <FloatingInput
+              id="confirm-password"
+              name="confirmPassword"
+              type="password"
+              label="Confirm New Password"
+              leadingIcon={<Lock size={16} />}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              maxLength={72}
+              placeholder="Re-enter new password"
+            />
 
             <button
               type="submit"

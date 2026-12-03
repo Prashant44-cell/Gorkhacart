@@ -327,6 +327,37 @@ html {
   input, select, textarea { max-width: 100%; font-size: 1rem; }
   img { max-width: 100%; }
   button, a, input, select, textarea { touch-action: manipulation; }
+
+  /* Global Floating Input Elevation across forms (excludes checkboxes, radios, range, files, and .no-floating-input) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.no-floating-input),
+  textarea:not(.no-floating-input),
+  select:not(.no-floating-input) {
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 180ms ease,
+                background-color 180ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.no-floating-input):hover,
+  textarea:not(.no-floating-input):hover,
+  select:not(.no-floating-input):hover {
+    border-color: var(--accent-info);
+    box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.16), 0 2px 4px rgba(15, 23, 42, 0.05);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(.no-floating-input):focus,
+  textarea:not(.no-floating-input):focus,
+  select:not(.no-floating-input):focus {
+    transform: translateY(-1px);
+    border-color: var(--focus-ring);
+    box-shadow: 0 10px 24px -8px rgba(2, 132, 199, 0.25), 0 0 0 3px rgba(2, 132, 199, 0.14);
+  }
+}
+
+.gk-floating-input {
+  box-shadow: 0 3px 12px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .auth-input {
@@ -335,16 +366,17 @@ html {
   margin-top: .375rem;
   padding: .75rem;
   border: 1px solid var(--input-border);
-  border-radius: .5rem;
+  border-radius: .75rem;
   font-size: 1rem;
   background: var(--input-background);
   color: var(--text-primary);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 .auth-input:focus {
   outline: none;
+  transform: translateY(-1px);
   border-color: var(--accent-info);
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  box-shadow: 0 10px 22px -8px rgba(2, 132, 199, 0.24), 0 0 0 2px var(--focus-ring);
 }
 .product-card-exclusive .product-image-container {
   aspect-ratio: 1;

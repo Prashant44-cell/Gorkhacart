@@ -15,6 +15,7 @@ import {
 import { useAdminAuthStore } from "@/store/adminAuthStore";
 import { useCommandPaletteStore } from "@/store/command-palette-store";
 import { ThemeSelector } from "@/components/theme/ThemeSelector";
+import { AdminLiveOrderAlerts } from "@/components/admin/AdminLiveOrderAlerts";
 
 interface AdminHeaderProps {
   onOpenMobileMenu: () => void;
@@ -50,6 +51,8 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
         return "Inventory Ledger";
       case "delivery-rates":
         return "Delivery Rates & Hub Settings";
+      case "whatsapp-alerts":
+        return "WhatsApp Order Alerts";
       default:
         return "Orders Management";
     }
@@ -94,6 +97,7 @@ export function AdminHeader({ onOpenMobileMenu }: AdminHeaderProps) {
 
       {/* Center/Right: Command Palette Trigger Button & Storefront Switcher */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <AdminLiveOrderAlerts />
         <ThemeSelector />
         <button
           type="button"

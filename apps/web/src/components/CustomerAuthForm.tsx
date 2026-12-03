@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
+import { FloatingInput } from "@/components/ui/FloatingInput";
 
 export function CustomerAuthForm({
   initialMode = "login",
@@ -88,68 +89,55 @@ export function CustomerAuthForm({
 
       <form onSubmit={submit} className="mt-6 space-y-4">
         {mode === "signup" && (
-          <div>
-            <label htmlFor="auth-name" className="block text-sm font-medium text-text-secondary">
-              Full name
-            </label>
-            <input
-              id="auth-name"
-              name="name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-              required
-              minLength={2}
-              maxLength={100}
-              className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
-            />
-          </div>
+          <FloatingInput
+            id="auth-name"
+            name="name"
+            type="text"
+            label="Full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            required
+            minLength={2}
+            maxLength={100}
+          />
         )}
 
-        <div>
-          <label htmlFor="auth-email" className="block text-sm font-medium text-text-secondary">
-            Email
-          </label>
-          <input
-            id="auth-email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-            maxLength={254}
-            className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
-          />
-        </div>
+        <FloatingInput
+          id="auth-email"
+          name="email"
+          type="email"
+          label="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+          maxLength={254}
+        />
 
-        <div>
-          <div className="flex items-center justify-between">
-            <label htmlFor="auth-password" className="block text-sm font-medium text-text-secondary">
-              Password
-            </label>
-            {mode === "login" && (
-              <Link
-                href="/forgot-password"
-                className="text-xs text-text-info hover:opacity-80 hover:underline"
-              >
-                Forgot password?
-              </Link>
-            )}
-          </div>
-          <input
+        <div className="space-y-1.5">
+          <FloatingInput
             id="auth-password"
             name="password"
             type="password"
+            label="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             required
             minLength={mode === "signup" ? 8 : 1}
             maxLength={72}
-            className="auth-input focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
+          {mode === "login" && (
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs text-text-info hover:opacity-80 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          )}
         </div>
 
         {mode === "signup" && (

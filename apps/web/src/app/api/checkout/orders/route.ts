@@ -12,6 +12,10 @@ import { publicApiError } from "@/lib/api-errors";
 import { evaluateLineOffer, recordOrderCashback } from "@/lib/product-system/offers";
 import { reserveVariantWarehouseStock } from "@/lib/product-system/warehouses";
 import { trackProductEvent } from "@/lib/product-system/events";
+import {
+  dispatchWhatsAppOrderNotification,
+  getAdminWhatsAppSettings,
+} from "@/lib/admin-whatsapp-server";
 
 const DATA_DIR = resolveDataDir();
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
@@ -541,6 +545,21 @@ export async function POST(request: NextRequest) {
           quantity: ni.quantity,
         },
       });
+    }
+
+    try {
+      const waSettings = getAdminWhatsAppSettings();
+      if (waSettings.enabled && waSettings.autoSendOnNewOrder && waSettings.whatsappNumber) {
+        await dispatchWhatsAppOrderNotification({
+          order: newOrder,
+          eventType: "new_order",
+          eventLabel: "New Order Placed",
+          dedupeKey: `new-order:${newOrder.id || newOrder.orderNumber}`,
+          recordManualLog: true,
+        });
+      }
+    } catch {
+      // Never block or leak admin WhatsApp alert failures during customer checkout
     }
 
     return NextResponse.json(

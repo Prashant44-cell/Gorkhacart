@@ -17,6 +17,7 @@ import {
   PanelLeft,
   X,
   Store,
+  MessageCircle,
 } from "lucide-react";
 
 export interface NavItem {
@@ -58,6 +59,14 @@ const NAV_ITEMS: NavItem[] = [
     label: "Delivery Partners",
     href: "/admin/delivery-partners",
     icon: ShieldCheck,
+  },
+  {
+    id: "whatsapp-alerts",
+    label: "WhatsApp Alerts",
+    href: "/admin?tab=whatsapp-alerts",
+    icon: MessageCircle,
+    isTab: true,
+    tabKey: "whatsapp-alerts",
   },
 ];
 

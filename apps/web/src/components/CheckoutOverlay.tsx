@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
+import { FloatingInput } from "@/components/ui/FloatingInput";
+import { TextScramble } from "@/components/ui/TextScramble";
 
 export function CheckoutOverlay() {
   const router = useRouter();
@@ -107,7 +109,7 @@ export function CheckoutOverlay() {
                   Your Tracking ID
                 </span>
                 <p className="text-2xl font-black text-text-info tracking-wider">
-                  {confirmedOrderId}
+                  <TextScramble text={confirmedOrderId} />
                 </p>
                 <p className="text-[11px] text-text-secondary">
                   Total: <span className="font-bold">Rs. {grandTotal.toLocaleString()}</span> via {paymentMethod}
@@ -165,62 +167,53 @@ export function CheckoutOverlay() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-xs font-bold text-text-secondary">Full Recipient Name *</label>
-                      <input
+                    <div className="sm:col-span-2">
+                      <FloatingInput
                         type="text"
+                        label="Full Recipient Name *"
                         required
                         value={address.fullName}
                         onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                        className="w-full bg-input-background border border-input-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring transition-all"
                         placeholder="e.g. Ramesh Shrestha"
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-text-secondary">Mobile Phone (Nepal 10-Digit) *</label>
-                      <input
-                        type="tel"
-                        required
-                        pattern="[9][78][0-9]{8}"
-                        value={address.phone}
-                        onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                        className="w-full bg-input-background border border-input-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring transition-all"
-                        placeholder="98XXXXXXXX"
-                      />
-                    </div>
+                    <FloatingInput
+                      type="tel"
+                      label="Mobile Phone (Nepal 10-Digit) *"
+                      required
+                      pattern="[9][78][0-9]{8}"
+                      value={address.phone}
+                      onChange={(e) => setAddress({ ...address, phone: e.target.value })}
+                      placeholder="98XXXXXXXX"
+                    />
 
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-text-secondary">City / District *</label>
-                      <input
-                        type="text"
-                        required
-                        value={address.city}
-                        onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                        className="w-full bg-input-background border border-input-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring transition-all"
-                        placeholder="Kathmandu / Pokhara / Biratnagar"
-                      />
-                    </div>
+                    <FloatingInput
+                      type="text"
+                      label="City / District *"
+                      required
+                      value={address.city}
+                      onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                      placeholder="Kathmandu / Pokhara / Biratnagar"
+                    />
 
-                    <div className="space-y-1 sm:col-span-2">
-                      <label className="text-xs font-bold text-text-secondary">Street Address & Tole *</label>
-                      <input
+                    <div className="sm:col-span-2">
+                      <FloatingInput
                         type="text"
+                        label="Street Address & Tole *"
                         required
                         value={address.street}
                         onChange={(e) => setAddress({ ...address, street: e.target.value })}
-                        className="w-full bg-input-background border border-input-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring transition-all"
                         placeholder="Ward No., Tole, House / Building Name"
                       />
                     </div>
 
-                    <div className="space-y-1 sm:col-span-2">
-                      <label className="text-xs font-bold text-text-secondary">Nearby Landmark (Optional)</label>
-                      <input
+                    <div className="sm:col-span-2">
+                      <FloatingInput
                         type="text"
+                        label="Nearby Landmark (Optional)"
                         value={address.landmark}
                         onChange={(e) => setAddress({ ...address, landmark: e.target.value })}
-                        className="w-full bg-input-background border border-input-border rounded-xl px-3.5 py-2.5 text-xs text-text-primary placeholder:text-placeholder-text focus:outline-none focus:border-focus-ring transition-all"
                         placeholder="Near Temple, Chowk, or School"
                       />
                     </div>

@@ -15,6 +15,8 @@ import { ProductImage } from "@/components/ProductImage";
 import { useAuthStore } from "@/store/authStore";
 import { NEPAL_77_DISTRICTS } from "@/lib/delivery-geography";
 import { resolveCartDeliveryCareRules } from "@/lib/delivery-care";
+import { FloatingInput } from "@/components/ui/FloatingInput";
+import { TextScramble } from "@/components/ui/TextScramble";
 
 export default function CheckoutPage() {
   const { items, isRestoring, hasHydrated, clearCart } = useCartStore();
@@ -354,7 +356,9 @@ export default function CheckoutPage() {
           <div className="bg-surface-secondary border border-border-default rounded-xl p-4 mb-6 text-left space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-text-secondary">Order Number:</span>
-              <span className="font-mono font-bold text-text-primary">{orderId}</span>
+              <span className="font-mono font-bold text-text-primary">
+                <TextScramble text={orderId} />
+              </span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-text-secondary">Delivery Address:</span>
@@ -546,40 +550,30 @@ export default function CheckoutPage() {
 
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Recipient Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ramesh Shrestha"
-                      value={fullName}
-                      onChange={(e) => {
-                        setFullName(e.target.value);
-                        setIsAddressFixed(false);
-                        if (selectedAddressId !== "new") setSelectedAddressId("new");
-                      }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Phone Number (Nepal +977) *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="98XXXXXXXX"
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        setIsAddressFixed(false);
-                        if (selectedAddressId !== "new") setSelectedAddressId("new");
-                      }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
-                    />
-                  </div>
+                  <FloatingInput
+                    type="text"
+                    label="Recipient Full Name *"
+                    required
+                    placeholder="e.g. Ramesh Shrestha"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      setIsAddressFixed(false);
+                      if (selectedAddressId !== "new") setSelectedAddressId("new");
+                    }}
+                  />
+                  <FloatingInput
+                    type="tel"
+                    label="Phone Number (Nepal +977) *"
+                    required
+                    placeholder="98XXXXXXXX"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setIsAddressFixed(false);
+                      if (selectedAddressId !== "new") setSelectedAddressId("new");
+                    }}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -605,12 +599,10 @@ export default function CheckoutPage() {
                       <option value="Sudurpashchim">Sudurpashchim Province</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      District *
-                    </label>
-                    <input
+                  <div className="self-end">
+                    <FloatingInput
                       type="text"
+                      label="District *"
                       required
                       list="nepal-districts-datalist"
                       placeholder="e.g. Kathmandu, Jumla, Kaski"
@@ -621,7 +613,6 @@ export default function CheckoutPage() {
                         setIsAddressFixed(false);
                         if (selectedAddressId !== "new") setSelectedAddressId("new");
                       }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
                     />
                     <datalist id="nepal-districts-datalist">
                       {provinceDistricts.map((d) => (
@@ -635,11 +626,9 @@ export default function CheckoutPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Local Level / Municipality *
-                    </label>
-                    <input
+                    <FloatingInput
                       type="text"
+                      label="Local Level / Municipality *"
                       required
                       placeholder="e.g. Chandannath Municipality, Kathmandu Metro"
                       value={municipality}
@@ -649,63 +638,47 @@ export default function CheckoutPage() {
                         setIsAddressFixed(false);
                         if (selectedAddressId !== "new") setSelectedAddressId("new");
                       }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Ward No.
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={35}
-                      placeholder="e.g. 10"
-                      value={ward}
-                      onChange={(e) => {
-                        setWard(e.target.value);
-                        setIsAddressFixed(false);
-                        if (selectedAddressId !== "new") setSelectedAddressId("new");
-                      }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
-                    />
-                  </div>
+                  <FloatingInput
+                    type="number"
+                    label="Ward No."
+                    min={1}
+                    max={35}
+                    placeholder="e.g. 10"
+                    value={ward}
+                    onChange={(e) => {
+                      setWard(e.target.value);
+                      setIsAddressFixed(false);
+                      if (selectedAddressId !== "new") setSelectedAddressId("new");
+                    }}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Settlement / Street / Tole *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. New Baneshwor, Main Road"
-                      value={address}
-                      onChange={(e) => {
-                        setAddress(e.target.value);
-                        setIsAddressFixed(false);
-                        if (selectedAddressId !== "new") setSelectedAddressId("new");
-                      }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                      Nearby Landmark (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Near Everest Hotel"
-                      value={landmark}
-                      onChange={(e) => {
-                        setLandmark(e.target.value);
-                        setIsAddressFixed(false);
-                        if (selectedAddressId !== "new") setSelectedAddressId("new");
-                      }}
-                      className="w-full text-sm px-3.5 py-2.5 rounded-lg border border-input-border bg-input-background text-text-primary placeholder:text-placeholder-text focus:border-focus-ring focus:ring-1 focus:ring-focus-ring outline-none"
-                    />
-                  </div>
+                  <FloatingInput
+                    type="text"
+                    label="Settlement / Street / Tole *"
+                    required
+                    placeholder="e.g. New Baneshwor, Main Road"
+                    value={address}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      setIsAddressFixed(false);
+                      if (selectedAddressId !== "new") setSelectedAddressId("new");
+                    }}
+                  />
+                  <FloatingInput
+                    type="text"
+                    label="Nearby Landmark (Optional)"
+                    placeholder="e.g. Near Everest Hotel"
+                    value={landmark}
+                    onChange={(e) => {
+                      setLandmark(e.target.value);
+                      setIsAddressFixed(false);
+                      if (selectedAddressId !== "new") setSelectedAddressId("new");
+                    }}
+                  />
                 </div>
 
                 {/* Fix / Confirm Delivery Address Trigger */}

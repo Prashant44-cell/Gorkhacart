@@ -177,7 +177,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setIsSearchFocused(true)}
               placeholder={t("search.placeholder")}
-              className="w-full py-2.5 px-4 text-sm text-text-primary bg-transparent placeholder:text-placeholder-text border-none focus:outline-none"
+              className="no-floating-input w-full py-2.5 px-4 text-sm text-text-primary bg-transparent placeholder:text-placeholder-text border-none focus:outline-none"
               aria-label="Search products, brands and more"
             />
             {searchQuery && (
@@ -457,7 +457,7 @@ export function MainHeader({ onMobileMenuToggle }: MainHeaderProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("search.placeholder")}
-            className="w-full py-2 px-3 text-xs text-text-primary bg-transparent placeholder:text-placeholder-text focus:outline-none border-none"
+            className="no-floating-input w-full py-2 px-3 text-xs text-text-primary bg-transparent placeholder:text-placeholder-text focus:outline-none border-none"
           />
           <button
             type="submit"

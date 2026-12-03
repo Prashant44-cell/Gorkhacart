@@ -34,11 +34,25 @@ import {
   X,
   FileText,
   Boxes,
+  MessageCircle,
+  Copy,
+  Send,
 } from "lucide-react";
 import { useAdminAuthStore } from "../../store/adminAuthStore";
 import { NepalProvince } from "@/lib/customer-store";
 import type { DeliverySettings, DeliveryZoneRate } from "@/lib/delivery-rates";
 import { AdminDeliveryRatesPanel } from "@/components/admin/AdminDeliveryRatesPanel";
+import { AdminWhatsAppPanel } from "@/components/admin/AdminWhatsAppPanel";
+import { TextScramble } from "@/components/ui/TextScramble";
+import {
+  buildWhatsAppWebUrl,
+  extractOrderSummaryForWhatsApp,
+  formatOrderWhatsAppMessage,
+} from "@/lib/whatsapp-message";
+import type {
+  PublicAdminWhatsAppSettings,
+  WhatsAppDispatchResult,
+} from "@/lib/admin-whatsapp-server";
 import clsx from "clsx";
 
 const NEPAL_PROVINCES: NepalProvince[] = [
@@ -57,11 +71,16 @@ export default function AdminDashboardPage() {
   const searchParams = useSearchParams();
 
   // Navigation tabs
-  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "inventory" | "delivery-rates">("overview");
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "orders" | "inventory" | "delivery-rates" | "whatsapp-alerts"
+  >("overview");
 
   useEffect(() => {
     const tab = searchParams.get("tab");
-    if (tab && ["overview", "orders", "inventory", "delivery-rates"].includes(tab)) {
+    if (
+      tab &&
+      ["overview", "orders", "inventory", "delivery-rates", "whatsapp-alerts"].includes(tab)
+    ) {
       setActiveTab(tab as any);
     }
   }, [searchParams]);
@@ -87,6 +106,19 @@ export default function AdminDashboardPage() {
 
   // Delete order state
   const [deletingOrderId, setDeletingOrderId] = useState<string | null>(null);
+
+  // Admin WhatsApp alert state
+  const [whatsappSettings, setWhatsappSettings] = useState<PublicAdminWhatsAppSettings | null>(null);
+  const [sendingWhatsAppOrderId, setSendingWhatsAppOrderId] = useState<string | null>(null);
+  const [whatsappBanner, setWhatsappBanner] = useState<{
+    orderNumber: string;
+    messageText: string;
+    waMeUrl: string;
+    dispatched: boolean;
+    mode?: string;
+    formattedNumber?: string;
+    error?: string;
+  } | null>(null);
 
   // Check admin authorization
   useEffect(() => {
@@ -132,6 +164,42 @@ export default function AdminDashboardPage() {
     }
   }, [user, orderStatusFilter]);
 
+  // Auto-refresh Admin Dashboard when a live order alert arrives
+  useEffect(() => {
+    if (!user || user.role !== "admin") return;
+    const handleLiveNewOrders = () => {
+      void fetchData();
+    };
+    window.addEventListener("gk:admin-new-orders", handleLiveNewOrders);
+    return () => window.removeEventListener("gk:admin-new-orders", handleLiveNewOrders);
+  }, [user, orderStatusFilter, orderSearch]);
+
+  // Keep WhatsApp notification settings synced cleanly
+  useEffect(() => {
+    if (!user || user.role !== "admin") return;
+    let active = true;
+
+    const loadWhatsAppSettings = async () => {
+      try {
+        const res = await fetch("/api/admin/whatsapp/settings", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active && json?.success && json.data) {
+          setWhatsappSettings(json.data);
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+
+    void loadWhatsAppSettings();
+    window.addEventListener("gk:admin-whatsapp-updated", loadWhatsAppSettings);
+    return () => {
+      active = false;
+      window.removeEventListener("gk:admin-whatsapp-updated", loadWhatsAppSettings);
+    };
+  }, [user]);
+
   // Analytics & KPI metrics
   const stats = useMemo(() => {
     const totalOrders = orders.length;
@@ -157,6 +225,94 @@ export default function AdminDashboardPage() {
     };
   }, [orders, inventory]);
 
+  // Fast send order details to configured Admin WhatsApp number
+  const handleFastSendWhatsApp = async (order: any, eventLabel?: string) => {
+    if (!whatsappSettings?.whatsappNumber) {
+      setActiveTab("whatsapp-alerts");
+      setError("Please save your WhatsApp number in WhatsApp Alerts first.");
+      return;
+    }
+
+    const orderKey = order.id || order.orderNumber;
+    const label = eventLabel || `Order Dispatch (#${order.orderNumber})`;
+    setSendingWhatsAppOrderId(orderKey);
+    setError("");
+
+    try {
+      const localMsg = formatOrderWhatsAppMessage(order, {
+        eventLabel: label,
+        includeBreakdown: whatsappSettings.includeBreakdown,
+      });
+      const localWaUrl = buildWhatsAppWebUrl(whatsappSettings.whatsappNumber, localMsg);
+
+      if (whatsappSettings.provider === "manual_wa_me" || !whatsappSettings.enabled) {
+        if (localWaUrl && typeof window !== "undefined") {
+          window.open(localWaUrl, "_blank", "noopener,noreferrer");
+        }
+        setWhatsappBanner({
+          orderNumber: order.orderNumber,
+          messageText: localMsg,
+          waMeUrl: localWaUrl,
+          dispatched: false,
+          mode: "manual_wa_me",
+          formattedNumber: whatsappSettings.formattedNumber,
+        });
+        void fetch("/api/admin/whatsapp/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: orderKey,
+            eventType: "manual_fast_send",
+            eventLabel: label,
+            recordManualLog: true,
+          }),
+        }).catch(() => {});
+        return;
+      }
+
+      const res = await fetch("/api/admin/whatsapp/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: orderKey,
+          eventType: "manual_fast_send",
+          eventLabel: label,
+        }),
+      });
+      const json = (await res.json()) as {
+        success?: boolean;
+        result?: WhatsAppDispatchResult;
+        error?: string;
+      };
+      if (!res.ok || !json.success || !json.result) {
+        throw new Error(json.error || "Failed to send WhatsApp notification.");
+      }
+
+      setWhatsappBanner({
+        orderNumber: order.orderNumber,
+        messageText: json.result.messageText || localMsg,
+        waMeUrl: json.result.waMeUrl || localWaUrl,
+        dispatched: Boolean(json.result.dispatched),
+        mode: json.result.mode,
+        formattedNumber: json.result.formattedNumber,
+        error: json.result.error,
+      });
+
+      if (json.result.dispatched) {
+        setActionSuccess(
+          `Order #${order.orderNumber} sent to WhatsApp (${json.result.formattedNumber}).`
+        );
+        setTimeout(() => setActionSuccess(""), 4000);
+      } else if (json.result.error) {
+        setError(`WhatsApp API fallback ready: ${json.result.error}`);
+      }
+    } catch (err: any) {
+      setError(err.message || "Failed to send WhatsApp message");
+    } finally {
+      setSendingWhatsAppOrderId(null);
+    }
+  };
+
   // Handle order status change
   const handleUpdateOrderStatus = async (orderId: string, status: string, trackingNumber?: string) => {
     try {
@@ -168,8 +324,35 @@ export default function AdminDashboardPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      setActionSuccess(data.message || `Order status updated to ${status}`);
-      setTimeout(() => setActionSuccess(""), 4000);
+      const wa = data.whatsapp as WhatsAppDispatchResult | null | undefined;
+      if (wa?.waMeUrl || wa?.messageText) {
+        setWhatsappBanner({
+          orderNumber: data.data?.orderNumber || orderId,
+          messageText: wa.messageText,
+          waMeUrl: wa.waMeUrl,
+          dispatched: Boolean(wa.dispatched),
+          mode: wa.mode,
+          formattedNumber: wa.formattedNumber,
+          error: wa.error,
+        });
+
+        if (
+          whatsappSettings?.autoOpenWaMeOnTransition &&
+          whatsappSettings.provider === "manual_wa_me" &&
+          wa.waMeUrl &&
+          typeof window !== "undefined"
+        ) {
+          window.open(wa.waMeUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+
+      const waSuffix = wa?.dispatched
+        ? ` & pushed to WhatsApp (${wa.formattedNumber})`
+        : "";
+      setActionSuccess(
+        (data.message || `Order status updated to ${status}`) + waSuffix
+      );
+      setTimeout(() => setActionSuccess(""), 5000);
       fetchData();
     } catch (err: any) {
       setError(err.message);
@@ -317,7 +500,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={() => setActiveTab("delivery-rates")}
             className={clsx(
-              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2",
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap",
               activeTab === "delivery-rates"
                 ? "border-accent-info text-text-info"
                 : "border-transparent text-text-secondary hover:text-text-primary"
@@ -325,6 +508,19 @@ export default function AdminDashboardPage() {
           >
             <Truck size={15} />
             <span>Delivery Zones & Dispatch Hub</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("whatsapp-alerts")}
+            className={clsx(
+              "px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap",
+              activeTab === "whatsapp-alerts"
+                ? "border-accent-info text-text-info"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            )}
+          >
+            <MessageCircle size={15} />
+            <span>WhatsApp Alerts</span>
           </button>
         </div>
       </header>
@@ -353,6 +549,66 @@ export default function AdminDashboardPage() {
             <button onClick={() => setActionSuccess("")} className="text-text-success hover:underline">
               <X size={16} />
             </button>
+          </div>
+        )}
+
+        {whatsappBanner && (
+          <div className="p-4 bg-surface-primary border border-border-default rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-surface-success-soft text-text-success border border-border-default flex items-center justify-center shrink-0">
+                <MessageCircle size={16} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-text-primary">
+                  {whatsappBanner.dispatched ? (
+                    <>
+                      Order <TextScramble prefix="#" text={whatsappBanner.orderNumber} className="font-mono" />{" "}
+                      pushed automatically to {whatsappBanner.formattedNumber}
+                    </>
+                  ) : (
+                    <>
+                      Fast WhatsApp Ready for{" "}
+                      <TextScramble prefix="#" text={whatsappBanner.orderNumber} className="font-mono" />{" "}
+                      ({whatsappBanner.formattedNumber || "WhatsApp"})
+                    </>
+                  )}
+                </p>
+                {whatsappBanner.error && (
+                  <p className="text-[11px] text-text-danger truncate">{whatsappBanner.error}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {whatsappBanner.waMeUrl && (
+                <a
+                  href={whatsappBanner.waMeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-xl bg-accent-success-solid text-white font-bold inline-flex items-center gap-1.5 hover:opacity-90"
+                >
+                  <Send size={13} />
+                  <span>Send on WhatsApp</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(whatsappBanner.messageText);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-surface-secondary border border-border-default text-text-primary font-semibold inline-flex items-center gap-1 hover:bg-surface-elevated"
+              >
+                <Copy size={13} />
+                <span>Copy Text</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setWhatsappBanner(null)}
+                aria-label="Dismiss WhatsApp banner"
+                className="p-1.5 text-text-muted hover:text-text-primary"
+              >
+                <X size={15} />
+              </button>
+            </div>
           </div>
         )}
 
@@ -442,35 +698,50 @@ export default function AdminDashboardPage() {
                   </div>
                 ) : (
                   <div className="divide-y divide-border-subtle">
-                    {orders.slice(0, 5).map((order) => (
-                      <div key={order.id} className="py-3 flex items-center justify-between text-xs">
-                        <div>
-                          <div className="font-bold text-text-primary flex items-center gap-2">
-                            <span>#{order.orderNumber}</span>
-                            <span
-                              className={clsx(
-                                "px-2 py-0.5 rounded border border-border-default text-[11px] font-bold uppercase",
-                                order.status === "delivered" && "bg-surface-success-soft text-text-success",
-                                order.status === "confirmed" && "bg-surface-info-soft text-text-info",
-                                order.status === "cancelled" && "bg-surface-danger-soft text-text-danger",
-                                order.status === "pending_payment" && "bg-surface-warning-soft text-text-warning"
-                              )}
+                    {orders.slice(0, 5).map((order) => {
+                      const summary = extractOrderSummaryForWhatsApp(order);
+                      return (
+                        <div key={order.id} className="py-3 flex items-center justify-between gap-3 text-xs">
+                          <div className="min-w-0">
+                            <div className="font-bold text-text-primary flex items-center gap-2">
+                              <TextScramble prefix="#" text={order.orderNumber} className="font-mono" />
+                              <span
+                                className={clsx(
+                                  "px-2 py-0.5 rounded border border-border-default text-[11px] font-bold uppercase",
+                                  order.status === "delivered" && "bg-surface-success-soft text-text-success",
+                                  order.status === "confirmed" && "bg-surface-info-soft text-text-info",
+                                  order.status === "shipped" && "bg-surface-elevated text-text-primary",
+                                  order.status === "cancelled" && "bg-surface-danger-soft text-text-danger",
+                                  order.status === "pending_payment" && "bg-surface-warning-soft text-text-warning"
+                                )}
+                              >
+                                {order.status}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-text-secondary mt-0.5 truncate">
+                              {summary.customerName} • {summary.address} • Qty: {summary.totalQuantity || 1}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <div className="text-right">
+                              <div className="font-extrabold text-text-primary">
+                                Rs. {(order.totalNpr || order.totalAmount || 0).toLocaleString()}
+                              </div>
+                              <p className="text-[11px] text-text-muted uppercase">{order.paymentMethod || "COD"}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleFastSendWhatsApp(order)}
+                              disabled={sendingWhatsAppOrderId === (order.id || order.orderNumber)}
+                              title="Fast Send to WhatsApp"
+                              className="p-2 rounded-xl bg-surface-success-soft text-text-success border border-border-default hover:opacity-90 disabled:opacity-50"
                             >
-                              {order.status}
-                            </span>
+                              <MessageCircle size={14} />
+                            </button>
                           </div>
-                          <p className="text-[11px] text-text-secondary mt-0.5">
-                            {order.customerName || "Customer"} • {order.city || "Nepal"}
-                          </p>
                         </div>
-                        <div className="text-right">
-                          <div className="font-extrabold text-text-primary">
-                            Rs. {(order.totalNpr || order.totalAmount || 0).toLocaleString()}
-                          </div>
-                          <p className="text-[11px] text-text-muted uppercase">{order.paymentMethod || "COD"}</p>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -586,28 +857,30 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border-subtle text-text-primary">
-                      {orders.map((order) => (
+                      {orders.map((order) => {
+                        const summary = extractOrderSummaryForWhatsApp(order);
+                        return (
                         <tr key={order.id} className="hover:bg-surface-secondary transition-colors">
                           <td className="py-4 px-4 font-mono font-bold text-text-primary">
-                            #{order.orderNumber}
+                            <TextScramble prefix="#" text={order.orderNumber} />
                             <div className="text-[11px] text-text-muted font-sans mt-0.5">
                               {new Date(order.createdAt).toLocaleDateString()}
                             </div>
                           </td>
 
                           <td className="py-4 px-4">
-                            <div className="font-semibold text-text-primary">{order.customerName || "Customer"}</div>
+                            <div className="font-semibold text-text-primary">{summary.customerName}</div>
                             <div className="text-[11px] text-text-secondary">
-                              {order.phone || "No phone"} • {order.city}, {order.province}
+                              {summary.phone} • {summary.address}
                             </div>
                           </td>
 
                           <td className="py-4 px-4">
                             <div className="font-medium text-text-primary">
-                              {order.items?.length || 0} item(s)
+                              {order.items?.length || 0} item(s) • Qty: {summary.totalQuantity || 0}
                             </div>
                             <div className="text-[11px] text-text-secondary truncate max-w-[200px]">
-                              {order.items?.map((i: any) => i.name).join(", ")}
+                              {order.items?.map((i: any) => `${i.name} (x${i.quantity || 1})`).join(", ")}
                             </div>
                           </td>
 
@@ -642,8 +915,26 @@ export default function AdminDashboardPage() {
                             </span>
                           </td>
 
-                          <td className="py-4 px-4 text-right space-x-1">
-                            {order.status !== "delivered" && order.status !== "cancelled" && (
+                          <td className="py-4 px-4 text-right space-x-1 whitespace-nowrap">
+                            {order.status === "pending_payment" && (
+                              <button
+                                onClick={() => handleUpdateOrderStatus(order.id, "confirmed")}
+                                className="px-2.5 py-1 bg-accent-info hover:opacity-90 text-text-inverse rounded-lg text-[11px] font-bold"
+                              >
+                                Confirm
+                              </button>
+                            )}
+
+                            {order.status === "confirmed" && (
+                              <button
+                                onClick={() => handleUpdateOrderStatus(order.id, "shipped")}
+                                className="px-2.5 py-1 bg-accent-info hover:opacity-90 text-text-inverse rounded-lg text-[11px] font-bold"
+                              >
+                                Mark Shipped
+                              </button>
+                            )}
+
+                            {order.status === "shipped" && (
                               <button
                                 onClick={() => handleUpdateOrderStatus(order.id, "delivered")}
                                 className="px-2.5 py-1 bg-accent-success-solid hover:opacity-90 text-white rounded-lg text-[11px] font-bold"
@@ -652,7 +943,9 @@ export default function AdminDashboardPage() {
                               </button>
                             )}
 
-                            {order.status !== "cancelled" && (
+                            {order.status !== "cancelled" &&
+                              order.status !== "delivered" &&
+                              order.status !== "refunded" && (
                               <button
                                 onClick={() => handleUpdateOrderStatus(order.id, "cancelled")}
                                 className="px-2.5 py-1 bg-accent-primary hover:bg-accent-hover text-white rounded-lg text-[11px] font-bold"
@@ -660,6 +953,17 @@ export default function AdminDashboardPage() {
                                 Cancel
                               </button>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => handleFastSendWhatsApp(order)}
+                              disabled={sendingWhatsAppOrderId === (order.id || order.orderNumber)}
+                              title="Send Order Summary to WhatsApp"
+                              className="px-2.5 py-1 bg-surface-success-soft hover:opacity-90 text-text-success rounded-lg text-[11px] font-bold border border-border-default inline-flex items-center gap-1 disabled:opacity-50"
+                            >
+                              <MessageCircle size={12} aria-hidden="true" />
+                              <span>WhatsApp</span>
+                            </button>
 
                             {/* Delete Order Action */}
                             <button
@@ -673,7 +977,8 @@ export default function AdminDashboardPage() {
                             </button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -802,6 +1107,19 @@ export default function AdminDashboardPage() {
             deliverySettings={deliverySettings}
             deliveryAnalytics={deliveryAnalytics}
             onRefresh={fetchData}
+            onSuccess={(msg) => {
+              setActionSuccess(msg);
+              setTimeout(() => setActionSuccess(""), 4000);
+            }}
+            onError={(msg) => setError(msg)}
+          />
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* TAB 5: WHATSAPP ORDER & TRANSITION ALERTS                     */}
+        {/* ------------------------------------------------------------- */}
+        {activeTab === "whatsapp-alerts" && (
+          <AdminWhatsAppPanel
             onSuccess={(msg) => {
               setActionSuccess(msg);
               setTimeout(() => setActionSuccess(""), 4000);
