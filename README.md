@@ -39,7 +39,7 @@
 - **Merchant Operating Model (First-Party Retailer):** While historical terms referenced an intermediary marketplace, active application flows operate as a **direct online retailer / merchant of record**. All product creation, variant configuration, pricing, warehouse inventory allocation, offers, and deletions are managed strictly by Gorkhacart administrators via `/admin/products`.
 - **Seller Functionality Deprecated:** Public seller registration, onboarding, dashboards, and seller-specific API endpoints are **fully disabled (returning 404)**. Historical database models (`Seller`, `SellerApplication`, foreign keys) are preserved to prevent data loss and ensure historical order referential integrity.
 - **Customer Account Isolation:** Customer authentication supports **Supabase Auth** (`@supabase/ssr`, `@supabase/supabase-js`) with local bcrypt password authentication fallback and password recovery (`/forgot-password`, `/reset-password`). On `apps/web`, social login endpoints (`/api/auth/google`, `/api/auth/facebook`) return HTTP `410` in favor of email/password authentication; the Express service (`apps/api`) retains server-side `google-auth-library` token verification (`googleSubject`). Web sessions use encrypted `AES-256-GCM` HttpOnly cookies (`gk_session`) with cryptographic revocation hashes on logout.
-- **Checkout, Payments & Order Alerts:** Unauthenticated shoppers on `/checkout` and `/track-order` are presented with an inline authentication gate preserving cart state. Checkout supports COD, authoritatively calculated province/district delivery quotes, eSewa EPAY v2 HMAC initiation/verification endpoints, and automatic **Admin WhatsApp order alerts** targeting `+9779828303038` alongside a live SSE stream (`/api/admin/orders/stream`).
+- **Checkout, Payments & Order Alerts:** Unauthenticated shoppers on `/checkout` and `/track-order` are presented with an inline authentication gate preserving cart state. Checkout supports COD, authoritatively calculated province/district delivery quotes, eSewa EPAY v2 HMAC initiation/verification endpoints, and automatic **Admin WhatsApp order alerts** targeting `+  8` alongside a live SSE stream (`/api/admin/orders/stream`).
 - **Logistics & Security Blueprints:** Dual-track architecture, deployment reliability, and pre-deployment compliance specifications are committed in [`docs/`](docs/).
 
 ---
@@ -148,7 +148,7 @@ flowchart LR
     Proxy -->|Customer Auth / API Calls| WebAPI["Next.js Route Handlers\n& Supabase Auth"]
     WebAPI -->|Backend Sync| ExpressAPI["Express API Service\n(Port 4000)"]
     Proxy -->|Admin Session & SSE| AdminConsole["/admin & /admin/products"]
-    AdminConsole -->|Order Events & Status| WhatsApp["WhatsApp Alert Dispatcher\n(+9779828303038 / API)"]
+    AdminConsole -->|Order Events & Status| WhatsApp["WhatsApp Alert Dispatcher\n(+  8 / API)"]
     Proxy -->|Seller / Probe Routes Blocked| 404["404 Not Found"]
     ExpressAPI --> Prisma["Prisma Client ORM"]
     ExpressAPI --> Redis["Redis 7 (Locks & Cache)"]
@@ -163,7 +163,7 @@ flowchart LR
 2. **Catalog, Checkout & Real-Time Admin Flow:**
    - Public visitors browse categories, product variants, active offers, warehouse stock availability, and verified reviews (`product-system/`), adding items to the Zustand cart.
    - Catalog/offer/warehouse/review moderation writes are restricted to authenticated administrators at `/admin/products`.
-   - On checkout order creation (`POST /api/checkout/orders`), delivery rates are authoritatively quoted per province/district/municipality, eSewa EPAY v2 signatures can be initiated/verified via HMAC, `TextScramble` reveals the order confirmation code, live SSE pushes updates to `AdminLiveOrderAlerts` (`/api/admin/orders/stream`), and `admin-whatsapp-server.ts` dispatches order alerts to the configured admin WhatsApp number (default `+9779828303038`).
+   - On checkout order creation (`POST /api/checkout/orders`), delivery rates are authoritatively quoted per province/district/municipality, eSewa EPAY v2 signatures can be initiated/verified via HMAC, `TextScramble` reveals the order confirmation code, live SSE pushes updates to `AdminLiveOrderAlerts` (`/api/admin/orders/stream`), and `admin-whatsapp-server.ts` dispatches order alerts to the configured admin WhatsApp number (default `+  8`).
    - In development mode without PostgreSQL, local catalog, order, WhatsApp config/log, and compliance records write atomically (`.tmp` -> rename) inside `.gorkhakart_data/` (`PRIVATE_DATA_DIR`).
 3. **Data Protection & Sanitization:**
    - `safe-sanitize.ts` strips `__proto__`, `constructor`, and `prototype` keys from user input while preserving `BigInt`, `Date`, `Buffer`, `RegExp`, and `Symbol` types.
@@ -218,7 +218,6 @@ All environment files (`.env`, `.env.*`) and `.gorkhakart_data/` are strictly ex
 | `apps/web` | `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project URL and public anon key for customer auth |
 | `apps/web` | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase admin key for server verification/recovery |
 | `apps/web` | `NEXT_PUBLIC_SITE_URL` | Canonical web URL (e.g., `http://localhost:3000` or HTTPS domain) |
-| `apps/web` | `ADMIN_WHATSAPP_NUMBER` | Admin order alert WhatsApp recipient (defaults to `9779828303038`) |
 | `apps/web` *(optional)* | `META_WHATSAPP_*` / `TWILIO_*` / `WHATSAPP_WEBHOOK_*` | Automated server-side WhatsApp dispatch via Meta Cloud API, Twilio, or custom webhook |
 | `apps/web` *(optional)* | `PRIVATE_DATA_DIR`, `REQUIRE_POSTGRES`, `TRUST_PROXY` | Custom local JSON path, strict Postgres mode, proxy header trust flag (`false` unless behind trusted proxy) |
 | `apps/api` | `DATABASE_URL` | PostgreSQL connection string (`sslmode=require` in production) |
@@ -229,32 +228,11 @@ All environment files (`.env`, `.env.*`) and `.gorkhakart_data/` are strictly ex
 > [!TIP]
 > To generate a secure administrator scrypt password hash, run:
 > ```bash
-> node scripts/hash-admin-password.js
+>  
 > ```
 
 ---
 
-## 7. Application Features & Route Access Matrix
-
-| Route / Prefix | Access Level | Description & Protection Mechanism |
-|---|---|---|
-| `/`, `/catalog`, `/catalog/[id]`, `/deals` | Public | Storefront browsing, variant selector, offers, verified reviews, delivery preview |
-| `/cart` | Public | Dedicated cart breakdown page mirroring persistent Zustand cart state |
-| `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/callback` | Public | Customer email/password sign-in, Supabase registration, and password recovery |
-| `/checkout`, `/checkout/payment/esewa/callback` | Customer | Checkout flow with inline auth gate, delivery quotation, eSewa callback & `TextScramble` order ID reveal |
-| `/profile` | Customer | Order history, saved addresses, wishlist, account deletion request scoped to `session.id` |
-| `/track-order` | Customer | Order status tracking (requires phone/order verification) and return requests |
-| `/admin-login` | Public | Administrative sign-in gateway (`/api/auth/admin/challenge` & `/verify`) with scrypt verification |
-| `/admin` | Admin Only | Executive Dashboard with 5 tabs (`Overview`, `Orders`, `Inventory`, `Delivery Rates & Hub`, `WhatsApp Alerts`) + live SSE order alert bell |
-| `/admin/products` | Admin Only | Unified catalog manager, `ProductAdvancedEditor` (variants), offers, warehouses & review moderation |
-| `/admin/delivery-partners` | Admin Only | Encrypted delivery partner registry (individual and corporate couriers) |
-| `/api/admin/orders/stream`, `/api/admin/whatsapp/*` | Admin Only | Live SSE new-order stream and WhatsApp settings/dispatch APIs |
-| `/seller`, `/seller/*` | **Disabled (404)** | Blocked at `proxy.ts`; UI page directory completely removed |
-| `/api/sellers*`, `/api/admin/sellers*` | **Disabled (404)** | Deprecated seller APIs return HTTP 404 |
-| `/api/auth/google`, `/api/auth/facebook` | **Disabled (410)** | Web social OAuth routes disabled in favor of Supabase/password email flows |
-| `/help`, `/about`, `/careers`, `/terms`, `/privacy`, `/refunds`, `/cookies`, `/accessibility` | Public | Informational and policy pages with metadata and JSON-LD schemas |
-
----
 
 ## 8. Database Schema & API Conventions
 
@@ -420,7 +398,7 @@ The following capabilities are committed in the repository across storefront, cu
 - **Isolated Admin Gateway (`/admin-login`):** Challenge/verify administrative login secured with salted scrypt verification (`ADMIN_PASSWORD_HASH`).
 - **Live Order Alerts & Admin WhatsApp Notifications:**
   - **Real-Time SSE Feed (`/api/admin/orders/stream`):** `AdminLiveOrderAlerts` surfaces new incoming orders live in the admin header with sound/toast notifications and pending queue counts.
-  - **Automatic & Fast-Send WhatsApp Dispatch (`admin-whatsapp-server.ts`, `whatsapp-message.ts`):** New checkout orders (`POST /api/checkout/orders`) and admin status transitions (`PATCH /api/admin/orders`) automatically format customer name, address, item quantities, and totals and dispatch/prepare WhatsApp notifications targeting `+9779828303038` (`ADMIN_WHATSAPP_NUMBER`), configurable in the **WhatsApp Alerts** tab (`AdminWhatsAppPanel`) across `manual_wa_me`, Meta Cloud API, Twilio WhatsApp, or custom HTTPS webhooks.
+  - **Automatic & Fast-Send WhatsApp Dispatch (`admin-whatsapp-server.ts`, `whatsapp-message.ts`):** New checkout orders (`POST /api/checkout/orders`) and admin status transitions (`PATCH /api/admin/orders`) automatically format customer name, address, item quantities, and totals and dispatch/prepare WhatsApp notifications targeting `+  8` (` `), configurable in the **WhatsApp Alerts** tab (`AdminWhatsAppPanel`) across `manual_wa_me`, Meta Cloud API, Twilio WhatsApp, or custom HTTPS webhooks.
 - **Operational Dashboard (`/admin` — 5 Tabs):**
   - **Overview:** Computes real GMV, Net Realized Sales, Nepal VAT estimates, payment channel breakdowns, top SKUs, order status counters, and 7-province delivery reach with honest zero/empty states.
   - **Orders:** Search, filter, tracking updates, status transitions, fast-send WhatsApp button, CSV exports (with CSV formula-injection protection), and automatic stock restoration on cancellation.
@@ -464,16 +442,16 @@ The following items represent remaining production rollout, legal, or next-miles
 - [x] Admin gateway secured with salted scrypt hashing (`ADMIN_PASSWORD_HASH`).
 - [x] Customer sessions use encrypted AES-256-GCM cookies with revocation lists.
 - [x] Prototype pollution defense active across input handlers (`safe-sanitize.ts`).
-- [x] Live order SSE stream and WhatsApp dispatch defaults configured (`+9779828303038`).
+- [x] Live order SSE stream and WhatsApp dispatch defaults configured (`+  8`).
 - [ ] Deployed hostname checks verified per [`docs/DEPLOYMENT-RELIABILITY-CHECKLIST.md`](docs/DEPLOYMENT-RELIABILITY-CHECKLIST.md) and [`docs/FINAL_PRE_DEPLOYMENT_CHECKLIST.md`](docs/FINAL_PRE_DEPLOYMENT_CHECKLIST.md).
 
 ### Deployment Environment Configuration
 Before launching to production, configure these secrets in your hosting environment (and note that GitHub `Prashant44-cell/Gorkhacart` uses `object-format=sha256`—deploy via Vercel CLI or recreate the GitHub repository with SHA-1 if a downstream CI integration requires SHA-1):
 1. `SESSION_SECRET`: 48+ character high-entropy secret string.
-2. `ADMIN_EMAIL` & `ADMIN_PASSWORD_HASH`: Verified store owner email and scrypt hash from `node scripts/hash-admin-password.js`.
+2. `ADMIN_EMAIL` & `ADMIN_PASSWORD_HASH`: Verified store owner email and scrypt hash.
 3. `DATABASE_URL` & `REDIS_URL`: Managed PostgreSQL (`sslmode=require`) and TLS Redis (`rediss://`) connection strings.
 4. `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, & `NEXT_PUBLIC_SITE_URL`.
-5. `ADMIN_WHATSAPP_NUMBER` (e.g., `9779828303038`) and optional Meta Cloud API / Twilio / Webhook secrets for unattended server-side WhatsApp delivery.
+5. `(e.g., `Confidential`) and optional Meta Cloud API / Twilio / Webhook secrets for unattended server-side WhatsApp delivery.
 6. Payment & API secrets: `JWT_SECRET`, `ESEWA_MERCHANT_CODE`, `ESEWA_SECRET_KEY`, `KHALTI_SECRET_KEY`, `NEXT_PUBLIC_KHALTI_PUBLIC_KEY`, `FONEPAY_MERCHANT_CODE`, `GOOGLE_CLIENT_ID` (`apps/api`), and `TRUST_PROXY="false"` unless behind a verified reverse proxy.
 
 ---
